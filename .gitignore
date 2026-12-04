@@ -1,0 +1,22 @@
+# Build / packaging
+*.shell-extension.zip
+schemas/gschemas.compiled
+po/*.mo
+
+# Node (dev only: eslint)
+node_modules/
+package-lock.json
+*.log
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.vscode/
+.idea/
+
+# Local tooling: Claude Code (skills, settings) and Spec Kit (templates and specs)
+.claude/
+.specify/
+specs/

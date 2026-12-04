@@ -1,0 +1,954 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the gnome-resource-monitor package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: gnome-resource-monitor 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 17:58-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/core/categories.js:5 src/core/diagnostics.js:55
+#: src/core/diagnostics.js:59 src/prefs/panelPage.js:95
+#: src/providers/cpu/provider.js:47
+msgid "Processor"
+msgstr ""
+
+#: src/core/categories.js:6 src/core/diagnostics.js:72
+#: src/core/diagnostics.js:73
+msgid "Memory"
+msgstr ""
+
+#: src/core/categories.js:7 src/core/diagnostics.js:86 src/core/names.js:30
+msgid "Disks"
+msgstr ""
+
+#: src/core/categories.js:8 src/core/diagnostics.js:77 src/core/names.js:28
+#: src/core/names.js:38
+msgid "Network"
+msgstr ""
+
+#: src/core/categories.js:9 src/core/diagnostics.js:96
+msgid "Graphics"
+msgstr ""
+
+#: src/core/categories.js:10 src/core/diagnostics.js:127
+#: src/prefs/sensorsPage.js:55
+msgid "Sensors"
+msgstr ""
+
+#: src/core/categories.js:11 src/core/diagnostics.js:134
+#: src/core/diagnostics.js:135 src/core/names.js:34
+msgid "Battery"
+msgstr ""
+
+#: src/core/categories.js:12 src/core/diagnostics.js:139
+#: src/providers/processes/provider.js:28 src/ui/menu/processSection.js:26
+msgid "Processes"
+msgstr ""
+
+#: src/core/diagnostics.js:56
+#, javascript-format
+msgid "%d core"
+msgid_plural "%d cores"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/diagnostics.js:57
+msgid ""
+"Frequency unavailable: the kernel does not expose cpufreq on this system."
+msgstr ""
+
+#: src/core/diagnostics.js:59
+msgid "/proc/stat could not be read."
+msgstr ""
+
+#: src/core/diagnostics.js:66 src/core/diagnostics.js:67
+msgid "CPU temperature"
+msgstr ""
+
+#: src/core/diagnostics.js:66
+#, javascript-format
+msgid "Sensor: %s"
+msgstr ""
+
+#: src/core/diagnostics.js:67
+msgid "No CPU temperature sensor found."
+msgstr ""
+
+#: src/core/diagnostics.js:68
+msgid ""
+"Intel uses the coretemp kernel module, AMD uses k10temp. Check that it is "
+"loaded (lsmod)."
+msgstr ""
+
+#: src/core/diagnostics.js:73
+msgid "/proc/meminfo could not be read."
+msgstr ""
+
+#: src/core/diagnostics.js:78
+#, javascript-format
+msgid "%d interface"
+msgid_plural "%d interfaces"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/diagnostics.js:78
+msgid "No network interface found."
+msgstr ""
+
+#: src/core/diagnostics.js:87
+#, javascript-format
+msgid "%d disk"
+msgid_plural "%d disks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/diagnostics.js:87
+#, javascript-format
+msgid "%d partition"
+msgid_plural "%d partitions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/diagnostics.js:88
+#, javascript-format
+msgid "temperature on %d"
+msgstr ""
+
+#: src/core/diagnostics.js:90
+msgid ""
+"SATA disk temperature needs the drivetemp kernel module: sudo modprobe "
+"drivetemp"
+msgstr ""
+
+#: src/core/diagnostics.js:96
+msgid "No GPU detected."
+msgstr ""
+
+#: src/core/diagnostics.js:99 src/ui/menu/categorySection.js:92
+msgid "not supported"
+msgstr ""
+
+#: src/core/diagnostics.js:101
+msgid ""
+"Sleeping (power saving): readings resume when it wakes up. It is never woken "
+"up to be read."
+msgstr ""
+
+#: src/core/diagnostics.js:103
+#, javascript-format
+msgid "%d readings via nvidia-smi"
+msgstr ""
+
+#: src/core/diagnostics.js:106
+msgid "usage is approximate (RC6 counter)"
+msgstr ""
+
+#: src/core/diagnostics.js:107
+#, javascript-format
+msgid "%d of %d readings answering"
+msgstr ""
+
+#: src/core/diagnostics.js:117
+#, javascript-format
+msgid "%d temperature"
+msgid_plural "%d temperatures"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/diagnostics.js:118
+#, javascript-format
+msgid "%d fan with RPM"
+msgid_plural "%d fans with RPM"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/diagnostics.js:121
+#, javascript-format
+msgid "%d PWM fan control"
+msgid_plural "%d PWM fan controls"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/diagnostics.js:123
+#, javascript-format
+msgid "%d ACPI fan level"
+msgid_plural "%d ACPI fan levels"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/diagnostics.js:125
+#, javascript-format
+msgid "%d voltage"
+msgid_plural "%d voltages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/core/diagnostics.js:129
+msgid ""
+"Fan RPM depends on the kernel driver exposing fanN_input (hwmon). Many "
+"laptops only expose ACPI fan levels."
+msgstr ""
+
+#: src/core/diagnostics.js:135
+msgid "No battery (desktop or not exposed by the kernel)."
+msgstr ""
+
+#: src/core/diagnostics.js:140
+msgid "Read from /proc only while the menu is open."
+msgstr ""
+
+#: src/core/diagnostics.js:147
+#, javascript-format
+msgid "Installed: %s"
+msgstr ""
+
+#: src/core/diagnostics.js:149
+msgid "Not installed: NVIDIA GPU readings are unavailable."
+msgstr ""
+
+#: src/core/diagnostics.js:150
+msgid ""
+"Install the NVIDIA driver utilities (on Fedora with RPM Fusion: xorg-x11-drv-"
+"nvidia-cuda)."
+msgstr ""
+
+#: src/core/diagnostics.js:152
+msgid "Not needed: no NVIDIA GPU with the proprietary driver."
+msgstr ""
+
+#: src/core/diagnostics.js:156
+msgid "Kernel module loaded (SATA disk temperature)."
+msgstr ""
+
+#: src/core/diagnostics.js:157
+msgid "Kernel module not loaded: SATA disk temperature unavailable."
+msgstr ""
+
+#: src/core/diagnostics.js:161
+msgid ""
+"Not needed: the extension reads the kernel directly (/proc and /sys), "
+"without extra programs or root."
+msgstr ""
+
+#: src/core/format.js:46
+msgid "Charging"
+msgstr ""
+
+#: src/core/format.js:47
+msgid "Discharging"
+msgstr ""
+
+#: src/core/format.js:48
+msgid "Full"
+msgstr ""
+
+#: src/core/format.js:49
+msgid "Not charging"
+msgstr ""
+
+#: src/core/format.js:50
+msgid "Unknown"
+msgstr ""
+
+#: src/core/format.js:51 src/prefs/sensorsPage.js:74
+#: src/ui/menu/categorySection.js:90
+msgid "sleeping"
+msgstr ""
+
+#: src/core/format.js:52
+msgid "connected"
+msgstr ""
+
+#: src/core/format.js:53
+msgid "disconnected"
+msgstr ""
+
+#: src/core/format.js:72
+msgid "stopped"
+msgstr ""
+
+#: src/core/format.js:74
+msgid "max"
+msgstr ""
+
+#: src/core/format.js:76
+#, javascript-format
+msgid "level %d of %d"
+msgstr ""
+
+#: src/core/names.js:14 src/core/names.js:24
+msgid "CPU"
+msgstr ""
+
+#: src/core/names.js:16
+msgid "GPU"
+msgstr ""
+
+#: src/core/names.js:26 src/providers/memory/provider.js:23
+msgid "Swap"
+msgstr ""
+
+#: src/core/names.js:26 src/providers/memory/provider.js:23
+msgid "RAM"
+msgstr ""
+
+#: src/core/names.js:34 src/providers/battery/provider.js:47
+msgid "AC adapter"
+msgstr ""
+
+#: src/prefs/aboutPage.js:13
+msgid "Working"
+msgstr ""
+
+#: src/prefs/aboutPage.js:14
+msgid "Partial"
+msgstr ""
+
+#: src/prefs/aboutPage.js:15
+msgid "Unavailable"
+msgstr ""
+
+#: src/prefs/aboutPage.js:16
+msgid "Information"
+msgstr ""
+
+#: src/prefs/aboutPage.js:49
+#, javascript-format
+msgid "Version %s"
+msgstr ""
+
+#: src/prefs/aboutPage.js:53
+msgid ""
+"CPU, memory, disks, network, GPU, sensors, fans and battery in the top bar, "
+"read directly from the kernel."
+msgstr ""
+
+#: src/prefs/aboutPage.js:61 src/prefs/aboutPage.js:62
+msgid "Author"
+msgstr ""
+
+#: src/prefs/aboutPage.js:64
+msgid "Source code"
+msgstr ""
+
+#: src/prefs/aboutPage.js:65
+msgid "Report a problem"
+msgstr ""
+
+#: src/prefs/aboutPage.js:65
+msgid "Issues on the repository"
+msgstr ""
+
+#: src/prefs/aboutPage.js:67
+msgid "License"
+msgstr ""
+
+#: src/prefs/aboutPage.js:80
+msgid "About"
+msgstr ""
+
+#: src/prefs/aboutPage.js:84
+msgid "Data sources on this computer"
+msgstr ""
+
+#: src/prefs/aboutPage.js:85
+msgid ""
+"The extension reads the data directly from the kernel (/proc and /sys) and "
+"needs no extra program. This is what was detected and whether it is "
+"answering."
+msgstr ""
+
+#: src/prefs/aboutPage.js:87
+msgid "Check again"
+msgstr ""
+
+#: src/prefs/aboutPage.js:90
+msgid "Optional programs and modules"
+msgstr ""
+
+#: src/prefs/aboutPage.js:91
+msgid "Only needed for specific hardware."
+msgstr ""
+
+#: src/prefs/aboutPage.js:106
+msgid "Checking…"
+msgstr ""
+
+#: src/prefs/aboutPage.js:128
+msgid "The check failed; see the system log."
+msgstr ""
+
+#: src/prefs/common.js:29 src/prefs/panelPage.js:97
+msgid "CPU usage per core"
+msgstr ""
+
+#: src/prefs/common.js:31
+msgid "CPU temperature (automatic)"
+msgstr ""
+
+#: src/prefs/common.js:34
+msgid "Upload and download (compact)"
+msgstr ""
+
+#: src/prefs/common.js:37
+msgid "Primary GPU"
+msgstr ""
+
+#: src/prefs/generalPage.js:11
+msgid "General"
+msgstr ""
+
+#: src/prefs/generalPage.js:14
+msgid "Language"
+msgstr ""
+
+#: src/prefs/generalPage.js:16
+msgid "Interface language"
+msgstr ""
+
+#: src/prefs/generalPage.js:17
+msgid "Top bar, menu and preferences of this extension"
+msgstr ""
+
+#: src/prefs/generalPage.js:18
+msgid "Automatic (system language)"
+msgstr ""
+
+#: src/prefs/generalPage.js:36
+msgid "Updates"
+msgstr ""
+
+#: src/prefs/generalPage.js:38
+msgid "Update interval"
+msgstr ""
+
+#: src/prefs/generalPage.js:39
+msgid "Seconds between readings (1–60)"
+msgstr ""
+
+#: src/prefs/generalPage.js:47
+msgid "Units"
+msgstr ""
+
+#: src/prefs/generalPage.js:48 src/providers/disk/provider.js:39
+#: src/providers/gpu-common.js:53
+msgid "Temperature"
+msgstr ""
+
+#: src/prefs/generalPage.js:48
+msgid "Celsius (°C)"
+msgstr ""
+
+#: src/prefs/generalPage.js:48
+msgid "Fahrenheit (°F)"
+msgstr ""
+
+#: src/prefs/generalPage.js:50
+msgid "Network speed"
+msgstr ""
+
+#: src/prefs/generalPage.js:50
+msgid "Bytes per second (KB/s)"
+msgstr ""
+
+#: src/prefs/generalPage.js:50
+msgid "Bits per second (kb/s)"
+msgstr ""
+
+#: src/prefs/generalPage.js:53
+msgid "Decimal places"
+msgstr ""
+
+#: src/prefs/generalPage.js:62
+msgid "Position in the top bar"
+msgstr ""
+
+#: src/prefs/generalPage.js:63
+msgid "Area"
+msgstr ""
+
+#: src/prefs/generalPage.js:63
+msgid "Left"
+msgstr ""
+
+#: src/prefs/generalPage.js:63
+msgid "Center"
+msgstr ""
+
+#: src/prefs/generalPage.js:63
+msgid "Right"
+msgstr ""
+
+#: src/prefs/generalPage.js:66
+msgid "Order within the area"
+msgstr ""
+
+#: src/prefs/generalPage.js:67
+msgid "0 places the indicator first"
+msgstr ""
+
+#: src/prefs/generalPage.js:75
+msgid "Details menu"
+msgstr ""
+
+#: src/prefs/generalPage.js:77
+msgid "Show processes in the menu"
+msgstr ""
+
+#: src/prefs/generalPage.js:78
+msgid "Top 5 by CPU and by memory, read only while the menu is open"
+msgstr ""
+
+#: src/prefs/generalPage.js:87
+msgid "Restore defaults"
+msgstr ""
+
+#: src/prefs/generalPage.js:97
+msgid "Restore defaults?"
+msgstr ""
+
+#: src/prefs/generalPage.js:98
+msgid ""
+"Every setting of this extension, including the items in the top bar, sensor "
+"names and hidden sensors, goes back to its default value."
+msgstr ""
+
+#: src/prefs/generalPage.js:100 src/prefs/presetGroup.js:70
+msgid "Cancel"
+msgstr ""
+
+#: src/prefs/generalPage.js:101
+msgid "Restore"
+msgstr ""
+
+#: src/prefs/panelPage.js:16
+msgid "Text"
+msgstr ""
+
+#: src/prefs/panelPage.js:16
+msgid "Level bar"
+msgstr ""
+
+#: src/prefs/panelPage.js:16
+msgid "Graph"
+msgstr ""
+
+#: src/prefs/panelPage.js:49
+msgid "Top bar"
+msgstr ""
+
+#: src/prefs/panelPage.js:61
+msgid "These items may not fit in the top bar"
+msgstr ""
+
+#: src/prefs/panelPage.js:62
+msgid ""
+"The indicator uses at most 40% of the screen width; items that do not fit "
+"are grouped under “…”."
+msgstr ""
+
+#: src/prefs/panelPage.js:70
+msgid "Appearance"
+msgstr ""
+
+#: src/prefs/panelPage.js:72
+msgid "Size in the top bar"
+msgstr ""
+
+#: src/prefs/panelPage.js:73
+msgid "Text and icons of the items; 100% is the normal size"
+msgstr ""
+
+#: src/prefs/panelPage.js:98
+msgid "Show one value or bar for each core instead of the average"
+msgstr ""
+
+#: src/prefs/panelPage.js:113
+msgid "CPU frequency"
+msgstr ""
+
+#: src/prefs/panelPage.js:115
+msgid "Show the average clock of the cores next to the CPU usage"
+msgstr ""
+
+#: src/prefs/panelPage.js:116
+msgid "Not available: the kernel does not expose cpufreq on this computer"
+msgstr ""
+
+#: src/prefs/panelPage.js:132
+msgid "Items in the top bar"
+msgstr ""
+
+#: src/prefs/panelPage.js:133
+msgid "Shown from left to right in this order."
+msgstr ""
+
+#: src/prefs/panelPage.js:136
+msgid "Add"
+msgstr ""
+
+#: src/prefs/panelPage.js:151
+msgid "not available on this computer"
+msgstr ""
+
+#: src/prefs/panelPage.js:166
+msgid "Move left in the top bar"
+msgstr ""
+
+#: src/prefs/panelPage.js:171
+msgid "Move right in the top bar"
+msgstr ""
+
+#: src/prefs/panelPage.js:176
+msgid "Edit"
+msgstr ""
+
+#: src/prefs/panelPage.js:177
+msgid "Remove from the top bar"
+msgstr ""
+
+#: src/prefs/panelPage.js:227
+msgid "Format"
+msgstr ""
+
+#: src/prefs/panelPage.js:238
+msgid "Show icon"
+msgstr ""
+
+#: src/prefs/panelPage.js:242
+msgid "Name"
+msgstr ""
+
+#: src/prefs/panelPage.js:243
+msgid "Show name"
+msgstr ""
+
+#: src/prefs/panelPage.js:247
+#, javascript-format
+msgid "Name in the top bar (default: %s)"
+msgstr ""
+
+#: src/prefs/panelPage.js:263
+msgid "Scale"
+msgstr ""
+
+#: src/prefs/panelPage.js:265
+msgid "Scale maximum"
+msgstr ""
+
+#: src/prefs/panelPage.js:267
+msgid "Used by the bar and the graph; 0 uses the sensor’s own limit"
+msgstr ""
+
+#: src/prefs/panelPage.js:268
+msgid "Used by the bar and the graph; 0 scales the graph automatically"
+msgstr ""
+
+#: src/prefs/panelPage.js:308
+msgid "Nothing in the top bar"
+msgstr ""
+
+#: src/prefs/panelPage.js:309
+msgid "Only the indicator icon is shown. Use “Add” to pin a reading."
+msgstr ""
+
+#: src/prefs/panelPage.js:339
+msgid "Chosen automatically"
+msgstr ""
+
+#: src/prefs/panelPage.js:343
+msgid "Dedicated GPU when present"
+msgstr ""
+
+#: src/prefs/panelPage.js:364
+msgid "Add to the top bar"
+msgstr ""
+
+#: src/prefs/panelPage.js:367
+msgid "Search readings"
+msgstr ""
+
+#: src/prefs/panelPage.js:383
+msgid "Already in the top bar"
+msgstr ""
+
+#: src/prefs/presetGroup.js:18
+msgid "Preset (JSON)"
+msgstr ""
+
+#: src/prefs/presetGroup.js:31
+msgid "Export preset"
+msgstr ""
+
+#: src/prefs/presetGroup.js:44
+#, javascript-format
+msgid "Preset exported: %s"
+msgstr ""
+
+#: src/prefs/presetGroup.js:50
+msgid "Import preset"
+msgstr ""
+
+#: src/prefs/presetGroup.js:63
+msgid "This file is not a Resource Monitor preset."
+msgstr ""
+
+#: src/prefs/presetGroup.js:67
+msgid "Import preset?"
+msgstr ""
+
+#: src/prefs/presetGroup.js:68
+#, javascript-format
+msgid "The current settings are replaced by the ones in “%s”."
+msgstr ""
+
+#: src/prefs/presetGroup.js:71
+msgid "Import"
+msgstr ""
+
+#: src/prefs/presetGroup.js:80
+#, javascript-format
+msgid "Preset imported; %d invalid or unknown settings were ignored."
+msgstr ""
+
+#: src/prefs/presetGroup.js:81
+msgid "Preset imported."
+msgstr ""
+
+#: src/prefs/presetGroup.js:88
+msgid "Preset"
+msgstr ""
+
+#: src/prefs/presetGroup.js:89
+msgid ""
+"Save the current settings (items in the top bar, sensors, units…) to a file "
+"and load them back later or on another computer."
+msgstr ""
+
+#: src/prefs/presetGroup.js:93
+msgid "The file could not be read or written."
+msgstr ""
+
+#: src/prefs/presetGroup.js:95
+msgid "Export preset…"
+msgstr ""
+
+#: src/prefs/presetGroup.js:97
+msgid "Import preset…"
+msgstr ""
+
+#: src/prefs/sensorsPage.js:47
+msgid "Show in the details menu"
+msgstr ""
+
+#: src/prefs/sensorsPage.js:57
+msgid ""
+"Type a new name and press Enter to rename a reading; leave it empty to use "
+"the original name. The switch hides a reading from the details menu."
+msgstr ""
+
+#: src/prefs/sensorsPage.js:85
+msgid "No sensors were found on this computer."
+msgstr ""
+
+#: src/providers/acpifan/provider.js:43 src/providers/acpifan/provider.js:46
+#, javascript-format
+msgid "Fan %d (ACPI)"
+msgstr ""
+
+#: src/providers/acpifan/provider.js:52
+msgid "Fans (ACPI)"
+msgstr ""
+
+#: src/providers/battery/provider.js:11
+msgid "Charge"
+msgstr ""
+
+#: src/providers/battery/provider.js:12
+msgid "State"
+msgstr ""
+
+#: src/providers/battery/provider.js:13
+msgid "Time remaining"
+msgstr ""
+
+#: src/providers/battery/provider.js:14 src/providers/gpu-common.js:55
+msgid "Power"
+msgstr ""
+
+#: src/providers/battery/provider.js:15
+msgid "Voltage"
+msgstr ""
+
+#: src/providers/battery/provider.js:16
+msgid "Health"
+msgstr ""
+
+#: src/providers/battery/provider.js:17
+msgid "Cycles"
+msgstr ""
+
+#: src/providers/battery/provider.js:48
+msgid "Power supply"
+msgstr ""
+
+#: src/providers/battery/provider.js:60
+#, javascript-format
+msgid "Battery %s"
+msgstr ""
+
+#: src/providers/cpu/provider.js:31 src/providers/gpu-common.js:50
+#: src/providers/memory/provider.js:30 src/ui/menu/categorySection.js:66
+msgid "Usage"
+msgstr ""
+
+#: src/providers/cpu/provider.js:32 src/ui/menu/categorySection.js:70
+#, javascript-format
+msgid "Core %d"
+msgstr ""
+
+#: src/providers/cpu/provider.js:37 src/providers/gpu-common.js:54
+#: src/ui/menu/categorySection.js:67
+msgid "Frequency"
+msgstr ""
+
+#: src/providers/cpu/provider.js:40
+#, javascript-format
+msgid "Core %d frequency"
+msgstr ""
+
+#: src/providers/cpu/provider.js:45
+#, javascript-format
+msgid "Load average (%d min)"
+msgstr ""
+
+#: src/providers/disk/provider.js:28
+msgid "All disks"
+msgstr ""
+
+#: src/providers/disk/provider.js:29 src/providers/disk/provider.js:34
+msgid "Read"
+msgstr ""
+
+#: src/providers/disk/provider.js:29 src/providers/disk/provider.js:34
+msgid "Write"
+msgstr ""
+
+#: src/providers/filesystem/provider.js:24
+msgid "Space used"
+msgstr ""
+
+#: src/providers/filesystem/provider.js:25 src/providers/memory/provider.js:30
+msgid "Used"
+msgstr ""
+
+#: src/providers/filesystem/provider.js:26
+msgid "Free"
+msgstr ""
+
+#: src/providers/gpu-common.js:40
+msgid "dedicated"
+msgstr ""
+
+#: src/providers/gpu-common.js:40
+msgid "integrated"
+msgstr ""
+
+#: src/providers/gpu-common.js:51
+msgid "Video memory used"
+msgstr ""
+
+#: src/providers/gpu-common.js:52
+msgid "Video memory total"
+msgstr ""
+
+#: src/providers/gpu-common.js:56
+msgid "Fan"
+msgstr ""
+
+#: src/providers/gpu-intel/provider.js:53
+msgid "Usage (approx.)"
+msgstr ""
+
+#: src/providers/gpu-nvidia/provider.js:57
+msgid "not supported — install nvidia-smi (NVIDIA driver utilities)"
+msgstr ""
+
+#: src/providers/hwmon/parse.js:65
+#, javascript-format
+msgid "Fan %d"
+msgstr ""
+
+#: src/providers/hwmon/parse.js:67
+#, javascript-format
+msgid "Fan %d duty"
+msgstr ""
+
+#: src/providers/hwmon/parse.js:89
+msgid "Disk (drivetemp)"
+msgstr ""
+
+#: src/providers/hwmon/parse.js:94
+msgid "ACPI thermal zone"
+msgstr ""
+
+#: src/providers/hwmon/parse.js:95 src/providers/hwmon/parse.js:103
+msgid "Chipset (PCH)"
+msgstr ""
+
+#: src/providers/hwmon/parse.js:107
+#, javascript-format
+msgid "Motherboard (%s)"
+msgstr ""
+
+#: src/providers/memory/provider.js:30
+msgid "Total"
+msgstr ""
+
+#: src/providers/network/provider.js:26
+msgid "All interfaces"
+msgstr ""
+
+#: src/providers/network/provider.js:27 src/providers/network/provider.js:34
+msgid "Download"
+msgstr ""
+
+#: src/providers/network/provider.js:27 src/providers/network/provider.js:35
+msgid "Upload"
+msgstr ""
+
+#: src/providers/processes/provider.js:29
+msgid "Top processes"
+msgstr ""
+
+#: src/ui/menu/categorySection.js:65
+msgid "Core"
+msgstr ""
+
+#: src/ui/menu/categorySection.js:94
+msgid "unavailable"
+msgstr ""
+
+#: src/ui/menu/detailsMenu.js:45
+msgid "Preferences"
+msgstr ""
+
+#: src/ui/menu/processSection.js:29
+msgid "Top CPU"
+msgstr ""
+
+#: src/ui/menu/processSection.js:29
+msgid "Top memory"
+msgstr ""

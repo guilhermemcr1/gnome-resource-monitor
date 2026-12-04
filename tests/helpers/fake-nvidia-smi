@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Fake nvidia-smi for tests: prints one CSV line per interval (-lms N).
+ms=1000
+for a in "$@"; do case $a in -lms) next=1 ;; *) [[ ${next:-} ]] && ms=$a && next= ;; esac; done
+while true; do
+    echo "00000000:01:00.0, 35, 512, 4096, 52, 1500, 18.50, [N/A], NVIDIA GeForce RTX 3050 Laptop GPU"
+    sleep "$(awk "BEGIN{print $ms/1000}")"
+done

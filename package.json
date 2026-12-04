@@ -1,0 +1,14 @@
+{
+  "name": "gnome-resource-monitor",
+  "private": true,
+  "type": "module",
+  "description": "Dev tooling only (lint). Nothing here is used at runtime.",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "gjs -m tests/run.js"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  }
+}

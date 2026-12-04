@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Contract: specs/001-hardware-monitor-panel/contracts/gsettings-schema.md -->
+<schemalist gettext-domain="gnome-resource-monitor">
+  <enum id="org.gnome.shell.extensions.gnome-resource-monitor.PanelPosition">
+    <value nick="left" value="0"/>
+    <value nick="center" value="1"/>
+    <value nick="right" value="2"/>
+  </enum>
+  <enum id="org.gnome.shell.extensions.gnome-resource-monitor.TemperatureUnit">
+    <value nick="celsius" value="0"/>
+    <value nick="fahrenheit" value="1"/>
+  </enum>
+  <enum id="org.gnome.shell.extensions.gnome-resource-monitor.NetworkUnit">
+    <value nick="bytes" value="0"/>
+    <value nick="bits" value="1"/>
+  </enum>
+
+  <schema id="org.gnome.shell.extensions.gnome-resource-monitor"
+          path="/org/gnome/shell/extensions/gnome-resource-monitor/">
+    <key name="panel-items" type="aa{sv}">
+      <default>[{'id': &lt;'cpu/total/usage'&gt;, 'format': &lt;'text'&gt;}, {'id': &lt;'memory/ram/percent'&gt;, 'format': &lt;'text'&gt;}, {'id': &lt;'sensor/cpu-temp'&gt;, 'format': &lt;'text'&gt;}, {'id': &lt;'net/total/rxtx'&gt;, 'format': &lt;'text'&gt;}]</default>
+      <summary>Items shown in the top bar</summary>
+      <description>Ordered list of dicts: id (s), format (s: text, bar, graph), show-icon (b), show-label (b), max (d).</description>
+    </key>
+    <key name="update-interval" type="d">
+      <range min="1.0" max="60.0"/>
+      <default>2.0</default>
+      <summary>Update interval in seconds</summary>
+    </key>
+    <key name="panel-position" enum="org.gnome.shell.extensions.gnome-resource-monitor.PanelPosition">
+      <default>'right'</default>
+      <summary>Indicator position in the top bar</summary>
+    </key>
+    <key name="panel-index" type="i">
+      <range min="-1" max="20"/>
+      <default>0</default>
+      <summary>Indicator index inside its panel box</summary>
+    </key>
+    <key name="temperature-unit" enum="org.gnome.shell.extensions.gnome-resource-monitor.TemperatureUnit">
+      <default>'celsius'</default>
+      <summary>Temperature unit</summary>
+    </key>
+    <key name="network-unit" enum="org.gnome.shell.extensions.gnome-resource-monitor.NetworkUnit">
+      <default>'bytes'</default>
+      <summary>Network rate unit</summary>
+    </key>
+    <key name="decimal-places" type="i">
+      <range min="0" max="2"/>
+      <default>1</default>
+      <summary>Decimal places</summary>
+    </key>
+    <key name="language" type="s">
+      <choices>
+        <choice value=""/>
+        <choice value="en"/>
+        <choice value="pt_BR"/>
+      </choices>
+      <default>''</default>
+      <summary>Interface language</summary>
+      <description>Empty follows the system language; "en" or "pt_BR" override it for this extension.</description>
+    </key>
+    <key name="panel-scale" type="d">
+      <range min="0.6" max="1.2"/>
+      <default>1.0</default>
+      <summary>Size of the top bar items</summary>
+      <description>Scale applied to the text and icons of the items in the top bar (1.0 = normal).</description>
+    </key>
+    <key name="sensor-aliases" type="a{ss}">
+      <default>{}</default>
+      <summary>User-defined names for readings (reading id → name)</summary>
+    </key>
+    <key name="hidden-readings" type="as">
+      <default>[]</default>
+      <summary>Reading ids hidden from the details menu</summary>
+    </key>
+    <key name="show-processes" type="b">
+      <default>true</default>
+      <summary>Show top processes in the details menu</summary>
+    </key>
+    <key name="schema-version" type="i">
+      <default>1</default>
+      <summary>Internal settings schema version (for migrations)</summary>
+    </key>
+  </schema>
+</schemalist>

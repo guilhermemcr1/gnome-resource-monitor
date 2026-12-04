@@ -1,0 +1,104 @@
+/* No hard-coded text colors: everything follows the Shell theme (constitution). */
+
+.rm-panel-box {
+    spacing: 10px;
+}
+
+.rm-item {
+    spacing: 4px;
+}
+
+.rm-icon {
+    icon-size: 14px;
+}
+
+.rm-value,
+.rm-menu-value {
+    font-feature-settings: "tnum";
+}
+
+.rm-name {
+    font-size: 0.9em;
+}
+
+.rm-overflow {
+    padding: 0 2px;
+}
+
+.rm-menu-section-title {
+    font-weight: bold;
+}
+
+.rm-menu-source {
+    font-weight: bold;
+    padding-top: 4px;
+}
+
+.rm-menu-reason,
+.rm-menu-dim {
+    font-style: italic;
+}
+
+.rm-menu {
+    width: 24em;
+}
+
+.rm-menu-row {
+    spacing: 12px;
+}
+
+.rm-menu-value {
+    text-align: right;
+}
+
+/* Per-core table in the CPU section: core · usage · frequency, fixed columns, compact rows. */
+.popup-menu-item.rm-core-item {
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.rm-core-row {
+    spacing: 8px;
+}
+
+.rm-core-header {
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+.rm-core-usage {
+    min-width: 4.5em;
+}
+
+.rm-core-freq {
+    min-width: 6em;
+}
+
+.rm-bar {
+    width: 6px;
+    height: 16px;
+}
+
+.rm-graph {
+    width: 40px;
+    height: 16px;
+}
+
+.rm-cores {
+    height: 16px;
+}
+
+/* Compact network item: upload above download, smaller text (Astra Monitor style). */
+.rm-stack {
+    spacing: 0;
+}
+
+/* Smaller stacked text reads as "glued" to the icon at the default 4 px. */
+.rm-item.rm-stack-item {
+    spacing: 7px;
+}
+
+.rm-stack-value {
+    font-size: 0.72em;
+    font-feature-settings: "tnum";
+}
