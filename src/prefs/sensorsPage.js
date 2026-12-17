@@ -60,7 +60,7 @@ export function buildSensorsPage({settings, registry}) {
 
     const aliases = readAliases(settings);
     const hidden = new Set(settings.get_strv('hidden-readings'));
-    const sources = registry.listSources().filter(s => s.category !== 'processes' && s.readings.length);
+    const sources = registry.listSources().filter(s => !['processes', 'ping'].includes(s.category) && s.readings.length);
 
     for (const category of CATEGORY_ORDER) {
         const inCat = sources.filter(s => s.category === category);

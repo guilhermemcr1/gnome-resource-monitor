@@ -38,6 +38,19 @@ describe('diagnostics', () => {
         registry.destroy();
     });
 
+    it('the test read starts no ping', async () => {
+        const asked = [];
+        const registry = new Registry({providers: [{
+            category: 'ping', destroy() {},
+            discover: async () => [{id: 'ping/a.test', label: 'a', readings: [{id: 'ping/a.test/last', kind: 'latency', unit: 'ms'}]}],
+            update: async wanted => (asked.push(...wanted), []),
+        }]});
+        await registry.discoverAll({mono: 0, real: 0});
+        await diagnose({registry, io: createIoSpy({root: fixture('headless-no-sensors')}), findProgram: () => null});
+        expect(asked).toEqual([]);
+        registry.destroy();
+    });
+
     it('headless machine: no battery/GPU is information, missing CPU temperature is a warning', async () => {
         const {registry, by} = await run('headless-no-sensors', () => null);
         expect(by('Battery').status).toBe(INFO);

@@ -3,7 +3,7 @@
 import * as ids from './ids.js';
 import {byNameNumeric} from './sort.js';
 
-export const CATEGORY_ORDER = ['cpu', 'memory', 'disk', 'network', 'gpu', 'sensors', 'battery', 'processes'];
+export const CATEGORY_ORDER = ['cpu', 'memory', 'disk', 'network', 'ping', 'gpu', 'sensors', 'battery', 'processes'];
 const RESCAN_US = 15_000_000;
 const FAILURE_RESCAN_MIN_US = 5_000_000;
 
@@ -31,12 +31,17 @@ export class Registry {
         this._forceRescan = new Set();
         this._destroyed = false;
         this._pinned = [];
+        this._background = [];
+        this._collected = new Set(); // ids demanded in the last cycle
         this._hidden = new Set();
         this._aliases = {};
         this._menuOpen = false;
         this._generation = 0; // incremented once per completed cycle
         this._listeners = new Map();
         this._nextListener = 1;
+        // a provider fed by a helper process gets its first value after the cycle that started it
+        for (const p of providers)
+            p.onFirstReading = () => this._emit('first-reading');
     }
 
     // ---- signals (no GObject: keeps this module testable with plain gjs) ----
@@ -65,6 +70,11 @@ export class Registry {
     // ---- configuration ----
     setPinned(idList) {
         this._pinned = [...idList];
+    }
+
+    /** Ids collected even when nothing shows them (menu history, alerts, ping). */
+    setBackground(idList) {
+        this._background = [...idList];
     }
 
     setHidden(idList) {
@@ -102,7 +112,7 @@ export class Registry {
     /** Cheap fingerprint of sources/states/readings to avoid needless UI rebuilds. */
     _signature() {
         return [...this._sources.values()]
-            .map(s => `${s.id}:${s.state}:${s.readings.map(r => r.id).join(',')}`).sort().join('|');
+            .map(s => `${s.id}:${s.label}:${s.state}:${s.readings.map(r => r.id).join(',')}`).sort().join('|');
     }
 
     async _discover(provider, now, cancellable) {
@@ -145,11 +155,12 @@ export class Registry {
                 this._owner.set(d.id, provider);
             }
         }
-        // Source.state transitions: active → gone (1 rescan of grace) → removed
+        // Source.state transitions: active → gone (1 rescan of grace) → removed.
+        // Sources the user lists (ping addresses) do not flicker: they leave at once.
         for (const [id, s] of [...this._sources]) {
             if (s.provider !== provider || seen.has(id))
                 continue;
-            if (s.state === 'gone') {
+            if (s.state === 'gone' || provider.userDefined) {
                 this._sources.delete(id);
                 for (const d of s.readings) {
                     this._descriptors.delete(d.id);
@@ -166,7 +177,7 @@ export class Registry {
     /** Concrete reading IDs that must be collected this cycle (FR-024). */
     demand() {
         const out = new Set();
-        for (const id of this._pinned)
+        for (const id of [...this._pinned, ...this._background])
             for (const c of this.resolve(id))
                 out.add(c);
         if (this._menuOpen) {
@@ -221,8 +232,14 @@ export class Registry {
     }
 
     // ---- collection ----
+    /** Whether a reading was asked for in the last cycle, i.e. its value is current. */
+    collected(id) {
+        return this.resolve(id).some(c => this._collected.has(c));
+    }
+
     async cycle(now, cancellable = null) {
         const demand = this.demand();
+        this._collected = demand;
         const byProvider = new Map();
         for (const id of demand) {
             const p = this._owner.get(id);
@@ -288,6 +305,11 @@ export class Registry {
     setInterval(seconds) {
         for (const p of this._providers)
             p.setInterval?.(seconds);
+    }
+
+    configurePing(config) {
+        for (const p of this._providers)
+            p.configurePing?.(config);
     }
 
     resetBaselines() {

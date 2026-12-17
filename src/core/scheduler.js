@@ -30,6 +30,7 @@ export class Scheduler {
         this._running = false;
         this._last = null;
         this._started = false;
+        this._scheduledCycle = false;
     }
 
     get running() {
@@ -40,7 +41,7 @@ export class Scheduler {
         if (this._started)
             return null;
         this._started = true;
-        const first = this.tick(); // baseline right away (SC-001)
+        const first = this.tick(true); // baseline right away (SC-001)
         this._schedule();
         return first;
     }
@@ -53,10 +54,21 @@ export class Scheduler {
         }
     }
 
+    /**
+     * Whether the running cycle stands for a beat of the timer: only those go into the graphs,
+     * which assume one sample per interval. Extra cycles (menu opened, setting changed) do not.
+     */
+    get scheduledCycle() {
+        return this._scheduledCycle;
+    }
+
     /** Runs one cycle unless the previous one is still running. Returns its promise or null. */
-    tick() {
-        if (this._running)
+    tick(scheduled = false) {
+        if (this._running) {
+            this._scheduledCycle ||= scheduled; // the beat is taken by the cycle already running
             return null;
+        }
+        this._scheduledCycle = scheduled;
         const now = {mono: this._clock.mono(), real: this._clock.real()};
         if (this._last) {
             const drift = (now.real - this._last.real) - (now.mono - this._last.mono);
@@ -79,7 +91,7 @@ export class Scheduler {
     }
 
     _schedule() {
-        this._sourceId = this._timer.add(Math.round(this._interval * 1000), () => this.tick());
+        this._sourceId = this._timer.add(Math.round(this._interval * 1000), () => this.tick(true));
     }
 
     _unschedule() {

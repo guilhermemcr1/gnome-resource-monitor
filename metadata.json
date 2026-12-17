@@ -1,10 +1,10 @@
 {
   "uuid": "gnome-resource-monitor@localhost",
   "name": "Resource Monitor",
-  "description": "Monitor CPU, memory, disks, network, GPU, sensors, fans and battery in the top bar.",
-  "shell-version": ["51"],
+  "description": "Monitor CPU, memory, disks, network, ping, GPU, sensors, fans and battery in the top bar, with history graphs, level colors and alerts.",
+  "shell-version": ["48", "49", "50", "51"],
   "settings-schema": "org.gnome.shell.extensions.gnome-resource-monitor",
   "gettext-domain": "gnome-resource-monitor",
   "url": "https://github.com/guilhermemcr1/gnome-resource-monitor",
-  "version-name": "0.1.0"
+  "version-name": "0.2.0"
 }

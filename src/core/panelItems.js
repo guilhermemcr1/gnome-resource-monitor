@@ -7,7 +7,7 @@ export const FORMATS = ['text', 'bar', 'graph'];
 export const CPU_TOTAL_USAGE = 'cpu/total/usage';
 export const CPU_FREQUENCY = 'cpu/total/frequency';
 
-const DEFAULTS = {format: 'text', showIcon: true, showLabel: false, max: 0, label: ''};
+const DEFAULTS = {format: 'text', showIcon: true, showLabel: false, max: 0, label: '', levelColor: true};
 
 /** Unpacked `aa{sv}` (array of plain objects) → validated PanelItem[] (invalid dicts are dropped). */
 export function unpackItems(raw) {
@@ -27,6 +27,7 @@ export function unpackItems(raw) {
             showLabel: typeof d['show-label'] === 'boolean' ? d['show-label'] : DEFAULTS.showLabel,
             max: Number.isFinite(d.max) && d.max > 0 ? d.max : DEFAULTS.max,
             label: typeof d.label === 'string' ? d.label.trim() : DEFAULTS.label,
+            levelColor: typeof d['level-color'] === 'boolean' ? d['level-color'] : DEFAULTS.levelColor,
         });
     }
     return out;
@@ -44,6 +45,8 @@ export function toDicts(items) {
             d.max = i.max;
         if (i.label?.trim())
             d.label = i.label.trim();
+        if (i.levelColor === false)
+            d['level-color'] = false;
         return d;
     });
 }
@@ -108,6 +111,22 @@ export function setPerCore(items, perCore) {
     if (perCore && !items.some(i => i.id === to))
         return [{id: to, format: 'bar', showIcon: true, showLabel: false, max: 0, label: ''}, ...items];
     return items;
+}
+
+/** Reading of a pinged address shown in the bar ('last', 'avg', 'loss'), or null. */
+export function pingMetric(items, host) {
+    return items.find(i => i.id.startsWith(`ping/${host}/`))?.id.split('/').at(-1) ?? null;
+}
+
+/** Show one reading of a pinged address in the bar, or none (metric null). */
+export function setPingMetric(items, host, metric) {
+    const prefix = `ping/${host}/`;
+    const current = items.find(i => i.id.startsWith(prefix));
+    if (metric === null)
+        return items.filter(i => !i.id.startsWith(prefix));
+    if (current)
+        return items.map(i => (i === current ? {...i, id: prefix + metric} : i));
+    return [...items, {...DEFAULTS, id: prefix + metric}];
 }
 
 export function hasFrequency(items) {

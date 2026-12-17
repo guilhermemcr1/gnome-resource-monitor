@@ -7,7 +7,7 @@ import Adw from 'gi://Adw';
 import {_} from '../core/i18n.js';
 import {createIo} from '../core/io.js';
 import {diagnose, OK, WARN, MISSING} from '../core/diagnostics.js';
-import {clearGroup, iconButton} from './common.js';
+import {clearGroup, iconButton, plainRow} from './common.js';
 
 const ICONS = {
     [OK]: ['object-select-symbolic', 'success', () => _('Working')],
@@ -30,7 +30,7 @@ function openUri(window, uri) {
 }
 
 function linkRow(window, title, subtitle, uri) {
-    const row = new Adw.ActionRow({title, subtitle, use_markup: false, activatable: true, tooltip_text: uri});
+    const row = plainRow({title, subtitle, activatable: true, tooltip_text: uri});
     row.add_suffix(new Gtk.Image({icon_name: 'adw-external-link-symbolic'}));
     row.connect('activated', () => openUri(window, uri));
     return row;
@@ -70,7 +70,7 @@ function aboutGroups(page, {window, metadata}) {
 
 function statusRow(c) {
     const subtitle = c.hint ? `${c.detail}\n${c.hint}` : c.detail;
-    const row = new Adw.ActionRow({title: c.title, subtitle, use_markup: false, subtitle_selectable: true});
+    const row = plainRow({title: c.title, subtitle, subtitle_selectable: true});
     const [icon, cls, label] = ICONS[c.status] ?? ICONS.info;
     row.add_prefix(new Gtk.Image({icon_name: icon, css_classes: [cls], tooltip_text: label()}));
     return row;

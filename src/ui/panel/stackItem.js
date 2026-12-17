@@ -4,7 +4,6 @@ import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import {formatReading, worstCaseText} from '../../core/format.js';
 import {BaseItem, measureText} from './textItem.js';
-import {panelName} from '../../core/names.js';
 
 export class StackItem extends BaseItem {
     constructor(opts) {
@@ -30,23 +29,18 @@ export class StackItem extends BaseItem {
         this.wantsVisible = readings.some(r => r && r.available !== false);
         if (!this.wantsVisible)
             return;
-        const widthKey = `${prefs.decimals}|${prefs.networkUnit}|${prefs.scale}`;
+        const widthKey = `${prefs.decimals}|${prefs.networkUnit}|${prefs.scale}|${prefs.compact}`;
         if (widthKey !== this._widthKey) {
             const px = measureText(this._lines[0], worstCaseText(readings.find(Boolean), prefs));
             if (px !== null) {
                 this._widthKey = widthKey;
                 this._column.set_style(`min-width: ${px}px;`);
+                this.layoutVersion++;
             }
         }
         this._lines.forEach((label, k) => {
-            const text = formatReading(readings[k] ?? null, prefs);
-            if (label.text !== text)
-                label.text = text;
+            this._setText(label, formatReading(readings[k] ?? null, prefs));
         });
-        if (this._name) {
-            const name = panelName(this._registry, this.item);
-            if (this._name.text !== name)
-                this._name.text = name;
-        }
+        this._updateName();
     }
 }

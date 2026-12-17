@@ -28,6 +28,8 @@ export function iconFor(extensionPath, id, desc) {
         return own(extensionPath, 'gpu');
     if (id.endsWith('/rxtx'))
         return themed('network-transmit-receive-symbolic');
+    if (id.startsWith('ping/'))
+        return own(extensionPath, 'ping');
     if (id.startsWith('net/'))
         return themed(id.endsWith('/tx') ? 'network-transmit-symbolic' : 'network-receive-symbolic');
     if (id.startsWith('disk/') || id.startsWith('fs/'))
@@ -43,6 +45,7 @@ export function categoryIcon(extensionPath, category) {
         memory: own(extensionPath, 'memory'),
         disk: themed('drive-harddisk-symbolic'),
         network: themed('network-transmit-receive-symbolic'),
+        ping: own(extensionPath, 'ping'),
         gpu: own(extensionPath, 'gpu'),
         sensors: own(extensionPath, 'temperature'),
         battery: themed('battery-full-symbolic'),

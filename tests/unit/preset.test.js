@@ -1,5 +1,6 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import {readLevelPrefs, DEFAULT_GRAPH_COLORS} from '../../src/core/levels.js';
 import {exportPreset, parsePreset, importPreset, PresetError} from '../../src/core/preset.js';
 
 const REPO = GLib.path_get_dirname(GLib.path_get_dirname(FIXTURES));
@@ -70,5 +71,18 @@ describe('preset export/import', () => {
             }
             expect(err instanceof PresetError).toBe(true);
         }
+    });
+});
+
+describe('level settings', () => {
+    it('text that is not a color falls back to the default', () => {
+        const s = freshSettings();
+        s.set_string('color-high', 'red; font-size: 90px');
+        s.set_string('color-normal', '#112233');
+        s.set_value('graph-colors', new GLib.Variant('a{ss}', {cpu: '#445566', memory: 'x', other: '#000000'}));
+        const prefs = readLevelPrefs(s);
+        expect([prefs.colors.high, prefs.colors.normal]).toEqual(['#ff7b63', '#112233']);
+        expect(prefs.graphColors).toEqual({...DEFAULT_GRAPH_COLORS, cpu: '#445566'});
+        expect(prefs.limits.ping).toEqual({medium: 80, high: 200});
     });
 });

@@ -21,8 +21,12 @@ export class NvidiaGpuProvider {
         this._proc = new LineProcess({
             onLine: line => {
                 const v = parseSmiLine(line);
-                if (v)
-                    this._latest.set(v.pci, v);
+                if (!v)
+                    return;
+                const first = !this._latest.has(v.pci);
+                this._latest.set(v.pci, v);
+                if (first)
+                    this.onFirstReading?.();
             },
             onExit: () => this._latest.clear(),
         });

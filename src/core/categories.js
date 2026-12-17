@@ -6,6 +6,7 @@ export const CATEGORY_LABELS = {
     memory: () => _('Memory'),
     disk: () => _('Disks'),
     network: () => _('Network'),
+    ping: () => _('Ping'),
     gpu: () => _('Graphics'),
     sensors: () => _('Sensors'),
     battery: () => _('Battery'),

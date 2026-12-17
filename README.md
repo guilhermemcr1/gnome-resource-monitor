@@ -1,24 +1,29 @@
 # Resource Monitor
 
-Monitor de hardware para a barra superior do **GNOME Shell 51**: processador, memória, discos,
-rede, GPU (AMD, Intel e NVIDIA), temperaturas, ventoinhas, bateria e processos, lidos direto do
-kernel, sem programas extras e sem root.
+Monitor de hardware para a barra superior do **GNOME Shell 48 a 51**: processador, memória, discos,
+rede, ping, GPU (AMD, Intel e NVIDIA), temperaturas, ventoinhas, bateria e processos, lidos direto
+do kernel e sem root.
 
-![Barra superior com CPU, frequência, RAM, temperatura, gráfico de CPU e rede](docs/screenshots/panel.png)
+![Barra superior com CPU, RAM, temperatura e rede, coloridas por nível](docs/screenshots/panel.png)
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/menu-cpu.png" alt="Menu do processador com uso e frequência por núcleo" width="280"></td>
-    <td><img src="docs/screenshots/prefs-top-bar.png" alt="Preferências: itens da barra superior" width="400"></td>
+    <td><img src="docs/screenshots/menu.png" alt="Menu com os cartões em duas colunas e uma faixa para cada núcleo da CPU" width="460"></td>
+    <td><img src="docs/screenshots/prefs-top-bar.png" alt="Preferências: itens da barra superior, com as abas embaixo" width="400"></td>
   </tr>
 </table>
 
 ## Recursos
 
 - Itens da barra em **texto, barra de nível ou gráfico**, com nome, ícone e escala editáveis.
-- Menu com todas as leituras, incluindo uso e frequência **por núcleo**.
-- **Leve e local**: ≈ 0,6% de um núcleo; só lê `/proc` e `/sys`; sem rede nem telemetria;
-  não acorda a GPU dedicada em repouso.
+- **Cores por nível**: normal, médio e alto, com limites e cores editáveis.
+- Menu em cartões, em duas colunas, com **gráfico de histórico** de cada recurso e uma faixa para
+  cada núcleo da CPU; cada cartão abre os detalhes das suas leituras.
+- **Monitor de ping**: último tempo, média e perda de pacotes dos endereços que você escolher.
+- **Alertas** quando uma leitura fica alta por um tempo ou um endereço para de responder.
+- **Leve e local**: ≈ 0,4% de um núcleo com o menu fechado; só lê `/proc` e `/sys`; sem
+  telemetria; a rede só é usada para pingar os endereços que você cadastrar; não acorda a GPU
+  dedicada em repouso.
 - Interface em **português e inglês**, com troca ao vivo.
 - **Presets**: exporte a configuração para JSON e importe em outro computador.
 - Página **Sobre** com o diagnóstico do que foi detectado no seu computador.
@@ -41,7 +46,7 @@ gnome-extensions enable gnome-resource-monitor@localhost
 Para experimentar antes num GNOME Shell virtual, sem mexer na sua sessão, rode
 `tools/devkit.sh`.
 
-**Opcional:** `nvidia-smi` para GPUs NVIDIA com driver proprietário e o módulo `drivetemp` para
+**Opcional:** `ping` (pacote `iputils`) para o monitor de ping, `nvidia-smi` para GPUs NVIDIA com driver proprietário e o módulo `drivetemp` para
 temperatura de discos SATA.
 
 ## Documentação
@@ -59,8 +64,8 @@ GPL-2.0-or-later ([LICENSE](LICENSE)). Criado por **Guilherme Galarça**
 
 ---
 
-**English:** GNOME Shell 51 extension that shows CPU (per core, usage and frequency), memory,
-disks, network, GPU (AMD, Intel and NVIDIA), sensors, fans, battery and top processes in the
-top bar. It reads only `/proc` and `/sys` (no network, no root) and never wakes a suspended
-discrete GPU. The interface is available in English and Brazilian Portuguese. Install with the
+**English:** GNOME Shell 48–51 extension that shows CPU (per core, usage and frequency), memory,
+disks, network, ping, GPU (AMD, Intel and NVIDIA), sensors, fans, battery and top processes in the
+top bar, with a history graph for each of them, level colors and alerts. It reads only `/proc` and
+`/sys`, uses the network only to ping the addresses you add, and never wakes a suspended discrete GPU. The interface is available in English and Brazilian Portuguese. Install with the
 commands above.

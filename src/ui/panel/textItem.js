@@ -3,6 +3,7 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import {formatReading, worstCaseText} from '../../core/format.js';
+import {levelOf, PLAIN_COLOR} from '../../core/levels.js';
 import {iconFor} from '../icons.js';
 import {panelName} from '../../core/names.js';
 
@@ -30,6 +31,7 @@ export class BaseItem {
         this._extensionPath = extensionPath;
         this._scale = scale;
         this.wantsVisible = false;
+        this.layoutVersion = 0; // changes whenever the item may need a different width
         this.actor = new St.BoxLayout({style_class: 'rm-item', y_align: Clutter.ActorAlign.CENTER, visible: false});
         const desc = registry.describe(registry.resolve(item.id)[0] ?? item.id);
         if (item.showIcon) {
@@ -61,6 +63,28 @@ export class BaseItem {
         return r;
     }
 
+    /** Color of the reading's level, or null for the theme's own color. */
+    _levelColor(reading, prefs) {
+        if (!prefs.levelColors || this.item.levelColor === false)
+            return null;
+        const color = prefs.colors[levelOf(reading, prefs.limits)] ?? null;
+        return color === PLAIN_COLOR ? null : color; // readable on a light top bar too
+    }
+
+    _setText(label, text) {
+        if (label.text === text)
+            return;
+        // digits have a fixed width (tnum), so only a different length can change the size
+        if (label.text?.length !== text.length)
+            this.layoutVersion++;
+        label.text = text;
+    }
+
+    _updateName() {
+        if (this._name)
+            this._setText(this._name, panelName(this._registry, this.item));
+    }
+
     update(_prefs) {}
 
     destroy() {
@@ -80,7 +104,7 @@ export class TextItem extends BaseItem {
         this._bin = new St.Bin({child: this._value, x_align: Clutter.ActorAlign.START,
             y_align: Clutter.ActorAlign.CENTER});
         this.actor.add_child(this._bin);
-        this._text = null;
+        this._color = null;
         this._widthKey = null;
     }
 
@@ -88,23 +112,21 @@ export class TextItem extends BaseItem {
         const r = this._currentReading();
         if (!r)
             return;
-        const widthKey = `${prefs.decimals}|${prefs.temperatureUnit}|${prefs.networkUnit}|${r.unit}|${prefs.scale}`;
+        const widthKey = `${prefs.decimals}|${prefs.temperatureUnit}|${prefs.networkUnit}|${r.unit}|${prefs.scale}|${prefs.compact}`;
         if (widthKey !== this._widthKey) {
             const px = measureText(this._value, worstCaseText(r, prefs));
             if (px !== null) {
                 this._widthKey = widthKey;
                 this._bin.set_style(`min-width: ${px}px;`);
+                this.layoutVersion++;
             }
         }
-        const text = formatReading(r, prefs);
-        if (text !== this._text) {
-            this._text = text;
-            this._value.text = text;
+        this._setText(this._value, formatReading(r, prefs));
+        const color = this._levelColor(r, prefs);
+        if (color !== this._color) {
+            this._color = color;
+            this._value.set_style(color ? `color: ${color};` : null);
         }
-        if (this._name) {
-            const name = panelName(this._registry, this.item);
-            if (this._name.text !== name)
-                this._name.text = name;
-        }
+        this._updateName();
     }
 }

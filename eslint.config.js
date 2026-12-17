@@ -62,6 +62,12 @@ export default [
         rules: {'no-restricted-syntax': 'off'},
     },
     {
+        // Scripts of tools/test-shells.sh: never shipped; `Main` comes from the Shell's Eval.
+        files: ['tools/**/*.js'],
+        languageOptions: {globals: {Main: 'readonly'}},
+        rules: {'no-restricted-syntax': 'off'},
+    },
+    {
         // Providers and core must stay Shell-free (constitution I/V)
         files: ['src/core/**/*.js', 'src/providers/**/*.js', 'src/prefs/**/*.js', 'prefs.js'],
         rules: {

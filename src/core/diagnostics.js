@@ -30,11 +30,12 @@ function answering(registry, source) {
 export async function diagnose({registry, io, findProgram, now = {mono: 0, real: 0}}) {
     const sources = registry.listSources();
     const by = cat => sources.filter(s => s.category === cat && s.state !== 'gone');
-    const nvidiaIds = sources.filter(s => s.meta?.vendor === 'nvidia').flatMap(s => s.readings.map(r => r.id));
+    // not read here: NVIDIA starts nvidia-smi, and each address would start a `ping` left running
+    const skippedIds = sources.filter(s => s.meta?.vendor === 'nvidia' || s.category === 'ping').flatMap(s => s.readings.map(r => r.id));
 
-    // One real read of everything (as if the menu were open), NVIDIA excluded.
+    // One real read of everything (as if the menu were open), except the ids above.
     const hiddenBefore = [...registry.hiddenIds];
-    registry.setHidden([...hiddenBefore, ...nvidiaIds]);
+    registry.setHidden([...hiddenBefore, ...skippedIds]);
     registry.setMenuOpen(true);
     try {
         await registry.cycle(now);
