@@ -1,4 +1,5 @@
 // Helpers shared by the preference pages (no Shell imports — constitution I).
+import Gdk from 'gi://Gdk';
 import Gtk from 'gi://Gtk';
 import Adw from 'gi://Adw';
 import {CPU_CORES_USAGE, CPU_TEMP, GPU_PRIMARY_PREFIX, netPairBase} from '../core/ids.js';
@@ -11,6 +12,7 @@ export function readFormatPrefs(settings) {
         temperatureUnit: settings.get_string('temperature-unit'),
         networkUnit: settings.get_string('network-unit'),
         decimals: settings.get_int('decimal-places'),
+        compact: settings.get_boolean('panel-compact'),
     };
 }
 
@@ -63,6 +65,67 @@ export function bindEnumCombo(settings, key, row, values) {
 
 export function comboRow(title, labels, subtitle = null) {
     return new Adw.ComboRow({title, subtitle, model: Gtk.StringList.new(labels)});
+}
+
+/**
+ * Row for free text (names given by the user or by the hardware), never read as markup.
+ * Adw.ActionRow applies `subtitle` before `use_markup` when both are given to the constructor.
+ */
+export function plainRow({subtitle, ...properties}) {
+    const row = new Adw.ActionRow({...properties, use_markup: false});
+    row.subtitle = subtitle ?? '';
+    return row;
+}
+
+/** Button that picks an opaque color, as '#rrggbb'. */
+export function colorButton(color, onPicked) {
+    const rgba = new Gdk.RGBA();
+    rgba.parse(color);
+    const button = new Gtk.ColorDialogButton({
+        dialog: new Gtk.ColorDialog({with_alpha: false}), rgba, valign: Gtk.Align.CENTER,
+    });
+    button.connect('notify::rgba', () => {
+        const {red, green, blue} = button.rgba;
+        onPicked(`#${[red, green, blue].map(c => Math.round(c * 255).toString(16).padStart(2, '0')).join('')}`);
+    });
+    return button;
+}
+
+function findWidget(root, Type) {
+    if (root instanceof Type)
+        return root;
+    for (let child = root.get_first_child(); child; child = child.get_next_sibling()) {
+        const hit = findWidget(child, Type);
+        if (hit)
+            return hit;
+    }
+    return null;
+}
+
+/** Keep a property at a value, whatever the window's own adaptive layout sets. */
+function hold(object, name, value) {
+    const apply = () => {
+        if (object[name] !== value)
+            object[name] = value;
+    };
+    apply();
+    object.connect(`notify::${name.replaceAll('_', '-')}`, apply);
+}
+
+/**
+ * Show the page tabs at the bottom at any window width. Adw.PreferencesWindow already has
+ * them, but only for narrow windows; without these widgets its normal layout stays.
+ */
+export function tabsAtBottom(window) {
+    const bar = findWidget(window, Adw.ViewSwitcherBar);
+    const header = findWidget(window, Adw.HeaderBar)?.title_widget;
+    const tabs = header ? findWidget(header, Adw.ViewSwitcher) : null;
+    const title = header ? findWidget(header, Adw.WindowTitle) : null;
+    const stack = tabs?.get_parent();
+    if (!bar || !title || !(stack instanceof Gtk.Stack) || title.get_parent() !== stack)
+        return;
+    hold(bar, 'reveal', true);
+    hold(stack, 'visible_child', title);
 }
 
 export function iconButton(iconName, tooltip, onClick) {

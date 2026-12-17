@@ -2,18 +2,21 @@
 import {_, decimalSeparator} from './i18n.js';
 
 export const DASH = '—';
+const COMPACT_UNITS = new Set(['%', '°C']);
 
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
 const BIT_UNITS = ['b', 'kb', 'Mb', 'Gb', 'Tb'];
 
-function scaled(value, base, units, decimals, suffix = '') {
+// `compact` (top bar): at most 3 digits, with one decimal only for "1.4 MB" and the like.
+function scaled(value, base, units, decimals, suffix = '', compact = false) {
     let v = Math.abs(value), i = 0;
-    while (v >= base && i < units.length - 1) {
+    while (v >= (compact ? 999.5 : base) && i < units.length - 1) {
         v /= base;
         i++;
     }
     const sign = value < 0 ? '-' : '';
-    const text = i === 0 ? String(Math.round(v)) : localized(v.toFixed(decimals));
+    const digits = compact ? Number(i > 1 && v < 9.95) : decimals;
+    const text = i === 0 ? String(Math.round(v)) : localized(v.toFixed(digits));
     return `${sign}${text} ${units[i]}${suffix}`;
 }
 
@@ -24,8 +27,8 @@ export function formatBytes(bytes, decimals = 1) {
 export function formatRate(bytesPerSec, prefs) {
     const d = prefs.decimals ?? 1;
     if (prefs.networkUnit === 'bits')
-        return scaled(bytesPerSec * 8, 1000, BIT_UNITS, d, '/s');
-    return scaled(bytesPerSec, 1024, BYTE_UNITS, d, '/s');
+        return scaled(bytesPerSec * 8, 1000, BIT_UNITS, d, '/s', prefs.compact);
+    return scaled(bytesPerSec, 1024, BYTE_UNITS, d, '/s', prefs.compact);
 }
 
 function localized(text) {
@@ -59,12 +62,12 @@ export function formatState(value) {
 
 /**
  * @param {object|null} reading
- * @param {{temperatureUnit?:string, networkUnit?:string, decimals?:number}} prefs
+ * @param {{temperatureUnit?:string, networkUnit?:string, decimals?:number, compact?:boolean}} prefs
  */
 export function formatReading(reading, prefs = {}) {
     if (!reading || reading.available === false || reading.value === null || reading.value === undefined)
         return DASH;
-    const d = prefs.decimals ?? 1;
+    const d = prefs.compact && COMPACT_UNITS.has(reading.unit) ? 0 : prefs.decimals ?? 1;
     const v = reading.value;
 
     switch (reading.kind) {
@@ -101,6 +104,8 @@ export function formatReading(reading, prefs = {}) {
         return formatBytes(v, d);
     case 'Hz':
         return v >= 1e9 ? `${fixed(v / 1e9, 2)} GHz` : `${Math.round(v / 1e6)} MHz`;
+    case 'ms':
+        return `${v < 9.95 ? fixed(v, 1) : Math.round(v)} ms`;
     case 'RPM':
         return `${Math.round(v)} RPM`;
     case 'V':
@@ -119,9 +124,10 @@ export function worstCaseText(reading, prefs = {}) {
     const samples = {
         '%': 100,
         '°C': 100,
-        'B/s': 999.9 * 1024 * 1024,
+        'B/s': (prefs.compact ? 999 : 999.9) * (prefs.networkUnit === 'bits' ? 125000 : 1024 * 1024),
         'B': 999.9 * 1024 ** 3,
         'Hz': 9.99e9,
+        'ms': 999,
         'RPM': 9999,
         'V': 99.99,
         'A': 99.99,

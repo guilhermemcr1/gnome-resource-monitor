@@ -20,7 +20,7 @@
     <key name="panel-items" type="aa{sv}">
       <default>[{'id': &lt;'cpu/total/usage'&gt;, 'format': &lt;'text'&gt;}, {'id': &lt;'memory/ram/percent'&gt;, 'format': &lt;'text'&gt;}, {'id': &lt;'sensor/cpu-temp'&gt;, 'format': &lt;'text'&gt;}, {'id': &lt;'net/total/rxtx'&gt;, 'format': &lt;'text'&gt;}]</default>
       <summary>Items shown in the top bar</summary>
-      <description>Ordered list of dicts: id (s), format (s: text, bar, graph), show-icon (b), show-label (b), max (d).</description>
+      <description>Ordered list of dicts: id (s), format (s: text, bar, graph), show-icon (b), show-label (b), max (d), label (s), level-color (b).</description>
     </key>
     <key name="update-interval" type="d">
       <range min="1.0" max="60.0"/>
@@ -76,6 +76,122 @@
     <key name="show-processes" type="b">
       <default>true</default>
       <summary>Show top processes in the details menu</summary>
+    </key>
+    <key name="panel-compact" type="b">
+      <default>true</default>
+      <summary>Compact items in the top bar</summary>
+      <description>Less spacing and no decimals for percentages, temperatures and rates in the top bar.</description>
+    </key>
+    <key name="level-colors" type="b">
+      <default>true</default>
+      <summary>Color readings by level</summary>
+    </key>
+    <key name="color-normal" type="s">
+      <default>'#ffffff'</default>
+      <summary>Color of the normal level (#rrggbb; white follows the theme's text color)</summary>
+    </key>
+    <key name="color-medium" type="s">
+      <default>'#f8e45c'</default>
+      <summary>Color of the medium level (#rrggbb)</summary>
+    </key>
+    <key name="color-high" type="s">
+      <default>'#ff7b63'</default>
+      <summary>Color of the high level (#rrggbb)</summary>
+    </key>
+    <key name="cpu-medium" type="i">
+      <range min="1" max="100"/>
+      <default>60</default>
+      <summary>CPU usage (%): value from which the level is medium</summary>
+    </key>
+    <key name="cpu-high" type="i">
+      <range min="1" max="100"/>
+      <default>85</default>
+      <summary>CPU usage (%): value from which the level is high</summary>
+    </key>
+    <key name="memory-medium" type="i">
+      <range min="1" max="100"/>
+      <default>70</default>
+      <summary>Memory usage (%): value from which the level is medium</summary>
+    </key>
+    <key name="memory-high" type="i">
+      <range min="1" max="100"/>
+      <default>90</default>
+      <summary>Memory usage (%): value from which the level is high</summary>
+    </key>
+    <key name="gpu-medium" type="i">
+      <range min="1" max="100"/>
+      <default>70</default>
+      <summary>GPU usage (%): value from which the level is medium</summary>
+    </key>
+    <key name="gpu-high" type="i">
+      <range min="1" max="100"/>
+      <default>90</default>
+      <summary>GPU usage (%): value from which the level is high</summary>
+    </key>
+    <key name="temperature-medium" type="i">
+      <range min="1" max="150"/>
+      <default>70</default>
+      <summary>Temperature (°C): value from which the level is medium</summary>
+    </key>
+    <key name="temperature-high" type="i">
+      <range min="1" max="150"/>
+      <default>85</default>
+      <summary>Temperature (°C): value from which the level is high</summary>
+    </key>
+    <key name="disk-medium" type="i">
+      <range min="1" max="100"/>
+      <default>80</default>
+      <summary>Disk space used (%): value from which the level is medium</summary>
+    </key>
+    <key name="disk-high" type="i">
+      <range min="1" max="100"/>
+      <default>90</default>
+      <summary>Disk space used (%): value from which the level is high</summary>
+    </key>
+    <key name="ping-medium" type="i">
+      <range min="1" max="5000"/>
+      <default>80</default>
+      <summary>Ping (ms): value from which the level is medium</summary>
+    </key>
+    <key name="ping-high" type="i">
+      <range min="1" max="5000"/>
+      <default>200</default>
+      <summary>Ping (ms): value from which the level is high</summary>
+    </key>
+    <key name="graph-colors" type="a{ss}">
+      <default>{}</default>
+      <summary>User-defined graph colors in the menu (kind of data → #rrggbb)</summary>
+    </key>
+    <key name="menu-history" type="b">
+      <default>true</default>
+      <summary>Keep the graph history while the menu is closed</summary>
+    </key>
+    <key name="alerts-enabled" type="b">
+      <default>false</default>
+      <summary>Notify when a reading stays at its high level</summary>
+    </key>
+    <key name="alert-groups" type="as">
+      <default>['cpu', 'memory', 'temperature', 'disk', 'ping']</default>
+      <summary>Kinds of reading that can notify</summary>
+    </key>
+    <key name="alert-duration" type="i">
+      <range min="5" max="600"/>
+      <default>30</default>
+      <summary>Seconds at the high level before notifying</summary>
+    </key>
+    <key name="ping-targets" type="a(ss)">
+      <default>[]</default>
+      <summary>Addresses to ping (host, name)</summary>
+    </key>
+    <key name="ping-interval" type="i">
+      <range min="1" max="60"/>
+      <default>5</default>
+      <summary>Seconds between pings</summary>
+    </key>
+    <key name="ping-window" type="i">
+      <range min="10" max="3600"/>
+      <default>60</default>
+      <summary>Seconds covered by the average ping and the packet loss</summary>
     </key>
     <key name="schema-version" type="i">
       <default>1</default>

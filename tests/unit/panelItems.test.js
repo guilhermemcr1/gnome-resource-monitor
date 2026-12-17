@@ -3,10 +3,10 @@ import * as pi from '../../src/core/panelItems.js';
 describe('panel items', () => {
     it('unpacks with defaults for omitted keys', () => {
         expect(pi.unpackItems([{id: 'cpu/total/usage'}])).toEqual([
-            {id: 'cpu/total/usage', format: 'text', showIcon: true, showLabel: false, max: 0, label: ''},
+            {id: 'cpu/total/usage', format: 'text', showIcon: true, showLabel: false, max: 0, label: '', levelColor: true},
         ]);
         expect(pi.unpackItems([{id: 'net/total/rx', format: 'bar', 'show-icon': false, 'show-label': true, max: 1e6}])[0])
-            .toEqual({id: 'net/total/rx', format: 'bar', showIcon: false, showLabel: true, max: 1e6, label: ''});
+            .toEqual({id: 'net/total/rx', format: 'bar', showIcon: false, showLabel: true, max: 1e6, label: '', levelColor: true});
     });
 
     it('drops invalid dicts without throwing', () => {
@@ -110,5 +110,25 @@ describe('CPU frequency switch', () => {
         expect(pi.setFrequency(on, true)).toBe(on);
         expect(pi.setFrequency([{id: 'net/total/rxtx'}], true)[0].id).toBe('cpu/total/frequency');
         expect(pi.setFrequency(on, false).map(i => i.id)).toEqual(['memory/ram/percent', 'cpu/total/usage', 'net/total/rxtx']);
+    });
+});
+
+describe('panel item level color', () => {
+    it('is on by default and only stored when turned off', () => {
+        const [off] = pi.unpackItems([{id: 'cpu/total/usage', 'level-color': false}]);
+        expect(off.levelColor).toBe(false);
+        expect(pi.toDicts([off])).toEqual([{id: 'cpu/total/usage', format: 'text', 'level-color': false}]);
+    });
+});
+
+describe('ping reading in the top bar', () => {
+    it('adds, switches and removes the reading of one address only', () => {
+        const start = pi.unpackItems([{id: 'cpu/total/usage'}, {id: 'ping/1.1.1.10/last'}]);
+        const added = pi.setPingMetric(start, '1.1.1.1', 'last');
+        expect(added.map(i => i.id)).toEqual(['cpu/total/usage', 'ping/1.1.1.10/last', 'ping/1.1.1.1/last']);
+        const avg = pi.setPingMetric(added, '1.1.1.1', 'avg');
+        expect(pi.pingMetric(avg, '1.1.1.1')).toBe('avg');
+        expect(pi.pingMetric(avg, '1.1.1.10')).toBe('last');
+        expect(pi.setPingMetric(avg, '1.1.1.1', null).map(i => i.id)).toEqual(['cpu/total/usage', 'ping/1.1.1.10/last']);
     });
 });

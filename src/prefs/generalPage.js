@@ -1,13 +1,14 @@
-// "General" page: interval, units, position, processes and restore defaults
+// "General" page: language, interval, units, presets, about and restore defaults
 // (FR-016, FR-017, FR-019, FR-022; contracts/gsettings-schema.md).
 import Gtk from 'gi://Gtk';
 import Gio from 'gi://Gio';
 import Adw from 'gi://Adw';
 import {_, LANGUAGES} from '../core/i18n.js';
 import {buildPresetGroup} from './presetGroup.js';
+import {buildAboutPage} from './aboutPage.js';
 import {bindEnumCombo, comboRow} from './common.js';
 
-export function buildGeneralPage({settings, window, metadata}) {
+export function buildGeneralPage({settings, registry, window, metadata}) {
     const page = new Adw.PreferencesPage({title: _('General'), icon_name: 'preferences-system-symbolic'});
 
     // ---- interface language ----
@@ -59,29 +60,22 @@ export function buildGeneralPage({settings, window, metadata}) {
     units.add(decimals);
     page.add(units);
 
-    const position = new Adw.PreferencesGroup({title: _('Position in the top bar')});
-    const area = comboRow(_('Area'), [_('Left'), _('Center'), _('Right')]);
-    bindEnumCombo(settings, 'panel-position', area, ['left', 'center', 'right']);
-    const index = new Adw.SpinRow({
-        title: _('Order within the area'),
-        subtitle: _('0 places the indicator first'),
-        adjustment: new Gtk.Adjustment({lower: 0, upper: 20, step_increment: 1}),
-    });
-    settings.bind('panel-index', index, 'value', Gio.SettingsBindFlags.DEFAULT);
-    position.add(area);
-    position.add(index);
-    page.add(position);
-
-    const menu = new Adw.PreferencesGroup({title: _('Details menu')});
-    const processes = new Adw.SwitchRow({
-        title: _('Show processes in the menu'),
-        subtitle: _('Top 5 by CPU and by memory, read only while the menu is open'),
-    });
-    settings.bind('show-processes', processes, 'active', Gio.SettingsBindFlags.DEFAULT);
-    menu.add(processes);
-    page.add(menu);
-
     page.add(buildPresetGroup({settings, window, metadata}));
+
+    const about = new Adw.PreferencesGroup({title: _('About')});
+    const aboutRow = new Adw.ActionRow({
+        title: _('About and diagnostics'),
+        subtitle: _('Version, links and what was detected on this computer'),
+        activatable: true,
+    });
+    aboutRow.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
+    aboutRow.connect('activated', () => {
+        const view = new Adw.ToolbarView({content: buildAboutPage({registry, window, metadata})});
+        view.add_top_bar(new Adw.HeaderBar());
+        window.push_subpage(new Adw.NavigationPage({title: _('About and diagnostics'), child: view}));
+    });
+    about.add(aboutRow);
+    page.add(about);
 
     const reset = new Adw.PreferencesGroup();
     const resetRow = new Adw.ButtonRow({title: _('Restore defaults'), css_classes: ['destructive-action']});

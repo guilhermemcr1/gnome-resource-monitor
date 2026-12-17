@@ -3,6 +3,7 @@
 import {CpuProvider} from './cpu/provider.js';
 import {MemoryProvider} from './memory/provider.js';
 import {NetworkProvider} from './network/provider.js';
+import {PingProvider} from './ping/provider.js';
 import {HwmonProvider} from './hwmon/provider.js';
 import {DiskProvider} from './disk/provider.js';
 import {FilesystemProvider} from './filesystem/provider.js';
@@ -17,6 +18,7 @@ export const PROVIDERS = [
     CpuProvider,
     MemoryProvider,
     NetworkProvider,
+    PingProvider,
     HwmonProvider,
     DiskProvider,
     FilesystemProvider,

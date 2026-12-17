@@ -26,6 +26,8 @@ export function defaultPanelName(registry, id) {
         return source === 'swap' ? _('Swap') : _('RAM');
     case 'net':
         return source === 'total' ? _('Network') : sourceLabel ?? source; // interface name
+    case 'ping':
+        return sourceLabel ?? source; // the name given to the address, or the address
     case 'disk':
         return source === 'total' ? _('Disks') : sourceLabel ?? source; // device name, e.g. nvme0n1
     case 'fs':

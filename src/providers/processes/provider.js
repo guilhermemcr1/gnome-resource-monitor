@@ -8,7 +8,7 @@ import {parseProcStat, cpuTimes} from '../cpu/parse.js';
 import {parsePidStat, pageSizeFrom, processCpuPercent, topN} from './parse.js';
 
 const ID = 'processes/top';
-const BATCH = 64;
+const BATCH = 16; // more at once would finish together and hold the Shell
 const N = 5;
 
 export class ProcessesProvider {
@@ -72,6 +72,11 @@ export class ProcessesProvider {
             id: ID, sourceId: 'processes', available: true,
             value: {cpu: topN(list, 'cpuPercent', N), ram: topN(list, 'rssBytes', N)},
         }];
+    }
+
+    /** Menu closed: the next opening starts over instead of averaging since the last one. */
+    idle() {
+        this.resetBaselines();
     }
 
     resetBaselines() {

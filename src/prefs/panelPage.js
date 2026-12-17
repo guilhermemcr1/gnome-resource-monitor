@@ -1,6 +1,7 @@
 // "Top bar" page: the ordered `panel-items` list (FR-001, FR-004, FR-014, FR-015).
 // Reorder, remove, per-item format/icon/label/scale, "CPU usage per core" switch,
 // an "Add" dialog listing pinnable readings, and an estimate of the 40% width cap.
+import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 import Gdk from 'gi://Gdk';
 import Adw from 'gi://Adw';
@@ -9,9 +10,10 @@ import {CATEGORY_ORDER} from '../core/registry.js';
 import {categoryLabel} from '../core/categories.js';
 import {CPU_CORES_USAGE, CPU_TEMP, netPairBase} from '../core/ids.js';
 import {worstCaseText} from '../core/format.js';
+import {levelGroup} from '../core/levels.js';
 import {defaultPanelName, panelName} from '../core/names.js';
 import * as items from '../core/panelItems.js';
-import {readFormatPrefs, describeId, nameFor, iconButton, clearGroup} from './common.js';
+import {bindEnumCombo, clearGroup, comboRow, describeId, iconButton, nameFor, plainRow, readFormatPrefs} from './common.js';
 
 const FORMAT_LABELS = {text: () => _('Text'), bar: () => _('Level bar'), graph: () => _('Graph')};
 // `max` is stored in the reading's canonical unit; edit it in a friendlier one.
@@ -45,7 +47,7 @@ function monitorWidth() {
     return m ? m.get_geometry().width : 1920;
 }
 
-export function buildPanelPage({settings, registry, window}) {
+export function buildPanelPage({settings, registry, window, onSourcesChanged}) {
     const page = new Adw.PreferencesPage({title: _('Top bar'), icon_name: 'view-list-symbolic'});
     let writing = false;
 
@@ -89,7 +91,25 @@ export function buildPanelPage({settings, registry, window}) {
     });
     page.connect('destroy', () => settings.disconnect(sizeId));
     sizeGroup.add(size);
-    page.add(sizeGroup);
+    const compact = new Adw.SwitchRow({
+        title: _('Compact'),
+        subtitle: _('Less space between items and whole numbers: 12% instead of 12.3%'),
+    });
+    settings.bind('panel-compact', compact, 'active', Gio.SettingsBindFlags.DEFAULT);
+    sizeGroup.add(compact);
+
+    // ---- position ----
+    const position = new Adw.PreferencesGroup({title: _('Position in the top bar')});
+    const area = comboRow(_('Area'), [_('Left'), _('Center'), _('Right')]);
+    bindEnumCombo(settings, 'panel-position', area, ['left', 'center', 'right']);
+    const order = new Adw.SpinRow({
+        title: _('Order within the area'),
+        subtitle: _('0 places the indicator first'),
+        adjustment: new Gtk.Adjustment({lower: 0, upper: 20, step_increment: 1}),
+    });
+    settings.bind('panel-index', order, 'value', Gio.SettingsBindFlags.DEFAULT);
+    position.add(area);
+    position.add(order);
 
     // ---- CPU per core ----
     const cpuGroup = new Adw.PreferencesGroup({title: _('Processor')});
@@ -125,7 +145,6 @@ export function buildPanelPage({settings, registry, window}) {
         rebuild();
     });
     cpuGroup.add(freq);
-    page.add(cpuGroup);
 
     // ---- current items ----
     const listGroup = new Adw.PreferencesGroup({
@@ -139,7 +158,9 @@ export function buildPanelPage({settings, registry, window}) {
     });
     addButton.connect('clicked', () => openAddDialog({settings, registry, window, write, rebuild}));
     listGroup.set_header_suffix(addButton);
-    page.add(listGroup);
+    // the items come first: they are what this page is opened for
+    for (const group of [listGroup, cpuGroup, sizeGroup, position])
+        page.add(group);
     const rows = [];
 
     function subtitleFor(item) {
@@ -154,10 +175,9 @@ export function buildPanelPage({settings, registry, window}) {
 
     function itemRow(list, index) {
         const item = list[index];
-        const row = new Adw.ActionRow({
+        const row = plainRow({
             title: nameFor(registry, item.id),
             subtitle: subtitleFor(item),
-            use_markup: false,
             activatable: true,
         });
 
@@ -238,6 +258,15 @@ export function buildPanelPage({settings, registry, window}) {
         const icon = new Adw.SwitchRow({title: _('Show icon'), active: item.showIcon});
         icon.connect('notify::active', () => update({showIcon: icon.active}));
         group.add(icon);
+        if (levelGroup(d)) {
+            const level = new Adw.SwitchRow({
+                title: _('Color by level'),
+                subtitle: _('Normal, medium or high, as set in “Colors and alerts”'),
+                active: item.levelColor,
+            });
+            level.connect('notify::active', () => update({levelColor: level.active}));
+            group.add(level);
+        }
 
         const nameGroup = new Adw.PreferencesGroup({title: _('Name')});
         const label = new Adw.SwitchRow({title: _('Show name'), active: item.showLabel});
@@ -324,9 +353,10 @@ export function buildPanelPage({settings, registry, window}) {
     }
 
     const ids = ['changed::panel-items', 'changed::temperature-unit', 'changed::network-unit',
-        'changed::decimal-places', 'changed::sensor-aliases']
+        'changed::decimal-places', 'changed::sensor-aliases', 'changed::panel-compact']
         .map(sig => settings.connect(sig, () => !writing && rebuild()));
     page.connect('destroy', () => ids.forEach(id => settings.disconnect(id)));
+    onSourcesChanged(page, rebuild);
 
     rebuild();
     return page;
@@ -378,10 +408,9 @@ function openAddDialog({settings, registry, window, write, rebuild}) {
         const group = new Adw.PreferencesGroup({title: categoryLabel(category)});
         const groupRows = [];
         for (const e of inCat) {
-            const row = new Adw.ActionRow({
+            const row = plainRow({
                 title: e.title,
                 subtitle: pinned.has(e.id) ? _('Already in the top bar') : e.subtitle,
-                use_markup: false,
                 activatable: !pinned.has(e.id),
                 sensitive: !pinned.has(e.id),
                 tooltip_text: e.id,
@@ -389,7 +418,7 @@ function openAddDialog({settings, registry, window, write, rebuild}) {
             row.add_suffix(new Gtk.Image({icon_name: 'list-add-symbolic'}));
             row.connect('activated', () => {
                 const list = items.readItems(settings);
-                write([...list, {id: e.id, format: 'text', showIcon: true, showLabel: false, max: 0, label: ''}]);
+                write([...list, {id: e.id, format: 'text', showIcon: true, showLabel: false, max: 0, label: '', levelColor: true}]);
                 rebuild();
                 dialog.close();
             });

@@ -1,4 +1,4 @@
-/* No hard-coded text colors: everything follows the Shell theme (constitution). */
+/* No hard-coded text colors: they follow the Shell theme or the colors chosen in the settings. */
 
 .rm-panel-box {
     spacing: 10px;
@@ -6,6 +6,14 @@
 
 .rm-item {
     spacing: 4px;
+}
+
+.rm-panel-box.rm-compact {
+    spacing: 7px;
+}
+
+.rm-compact .rm-item {
+    spacing: 3px;
 }
 
 .rm-icon {
@@ -25,53 +33,199 @@
     padding: 0 2px;
 }
 
-.rm-menu-section-title {
-    font-weight: bold;
+/* Blur my Shell leaves menus without a background; this one is not blurred (see detailsMenu.js). */
+.bms-popup-background-dark .popup-menu-content.rm-popup {
+    background-color: #1c1e24 !important;
 }
 
-.rm-menu-source {
-    font-weight: bold;
-    padding-top: 4px;
-}
-
-.rm-menu-reason,
-.rm-menu-dim {
-    font-style: italic;
+.bms-popup-background-light .popup-menu-content.rm-popup {
+    background-color: #f6f6f8 !important;
 }
 
 .rm-menu {
-    width: 24em;
+    width: 56em;
+    spacing: 8px;
+    padding: 4px 8px 8px;
+}
+
+.rm-menu.rm-narrow {
+    width: 27em;
+}
+
+.rm-menu-header {
+    spacing: 8px;
+    padding: 0 4px;
+}
+
+.rm-menu-title {
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.rm-menu-button {
+    padding: 7px;
+    border-radius: 99px;
+}
+
+.rm-menu-button:hover,
+.rm-menu-button:focus {
+    background-color: rgba(127, 127, 127, 0.25);
+}
+
+.rm-menu-button:active {
+    background-color: rgba(127, 127, 127, 0.4);
+}
+
+.rm-columns,
+.rm-cards-column {
+    spacing: 8px;
+}
+
+.rm-cards {
+    spacing: 8px;
+    padding-right: 12px; /* room for the overlay scrollbar */
+}
+
+/* Grey with transparency works on both the dark and the light Shell theme. */
+.rm-card {
+    padding: 10px 14px;
+    spacing: 8px;
+    border-radius: 14px;
+    background-color: rgba(127, 127, 127, 0.13);
+}
+
+.rm-card-button {
+    border-radius: 8px;
+}
+
+.rm-card-button:hover,
+.rm-card-button:focus {
+    background-color: rgba(127, 127, 127, 0.16);
+}
+
+.rm-card-header {
+    spacing: 7px;
+}
+
+.rm-card-icon {
+    icon-size: 14px;
+}
+
+.rm-card-title,
+.rm-strong {
+    font-weight: bold;
+}
+
+.rm-card-arrow {
+    icon-size: 12px;
+}
+
+.rm-dim {
+    font-size: 0.85em;
+    font-feature-settings: "tnum";
+}
+
+/* A number beside its own history. */
+.rm-figure-row {
+    spacing: 14px;
+}
+
+.rm-figure {
+    width: 6.4em;
+}
+
+.rm-figure-number {
+    font-size: 1.7em;
+    font-weight: bold;
+}
+
+.rm-trend {
+    height: 40px;
+}
+
+.rm-mirror {
+    height: 52px;
+}
+
+.rm-pair {
+    spacing: 18px;
+}
+
+/* One strip per core. */
+.rm-cores-blocks {
+    spacing: 18px;
+}
+
+.rm-heat {
+    height: 11px;
+}
+
+.rm-core-name {
+    min-width: 1.3em;
+}
+
+.rm-core-value {
+    font-size: 0.85em;
+    font-weight: bold;
+    min-width: 2.7em;
+}
+
+.rm-core-clock {
+    min-width: 4.8em;
+}
+
+.rm-meter {
+    height: 6px;
+}
+
+.rm-meter-line {
+    spacing: 5px;
+}
+
+.rm-sensor-name {
+    width: 11em;
+}
+
+.rm-battery {
+    spacing: 12px;
+}
+
+.rm-rate {
+    spacing: 6px;
+}
+
+.rm-rate-arrow {
+    icon-size: 14px;
+}
+
+.rm-rate-value {
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.rm-process-list {
+    spacing: 3px;
+}
+
+.rm-rank-text {
+    spacing: 8px;
+    padding: 1px 6px;
+}
+
+.rm-details {
+    spacing: 4px;
 }
 
 .rm-menu-row {
     spacing: 12px;
 }
 
-.rm-menu-value {
-    text-align: right;
-}
-
-/* Per-core table in the CPU section: core · usage · frequency, fixed columns, compact rows. */
-.popup-menu-item.rm-core-item {
-    padding-top: 2px;
-    padding-bottom: 2px;
-}
-
-.rm-core-row {
-    spacing: 8px;
-}
-
-.rm-core-header {
-    font-size: 0.85em;
+.rm-menu-source {
     font-weight: bold;
 }
 
-.rm-core-usage {
-    min-width: 4.5em;
-}
-
-.rm-core-freq {
-    min-width: 6em;
+.rm-menu-value {
+    text-align: right;
 }
 
 .rm-bar {
@@ -101,4 +255,8 @@
 .rm-stack-value {
     font-size: 0.72em;
     font-feature-settings: "tnum";
+}
+
+.rm-compact .rm-item.rm-stack-item {
+    spacing: 5px;
 }

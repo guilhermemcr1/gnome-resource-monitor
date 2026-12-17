@@ -48,8 +48,14 @@ journalctl -f -o cat /usr/bin/gnome-shell | grep -i resource-monitor
 
 ## Privacidade e desempenho
 
-- Sem acesso à rede e sem privilégios extras: só leitura de arquivos públicos de `/proc` e `/sys`.
+- Sem privilégios extras: só leitura de arquivos públicos de `/proc` e `/sys`.
+- A rede só é usada pelo monitor de ping, com o programa `ping` do sistema e só para os endereços
+  que você cadastrar. Sem endereços, nada é enviado.
 - Toda leitura é assíncrona, sem travar o Shell.
-- Só as leituras exibidas são coletadas; a varredura de processos só roda com o menu aberto.
-- Com os itens padrão e intervalo de 2 s, o custo medido foi de **≈ 0,6% de um núcleo** no
-  processo do GNOME Shell, incluindo o redesenho da barra.
+- Com o menu fechado, são coletadas as leituras da barra e as do histórico (CPU, memória, rede,
+  disco e temperatura da CPU). Dá para desligar o histórico em **Menu → Guardar o histórico com o
+  menu fechado**. A GPU e os processos só são lidos enquanto são exibidos.
+- Com os itens padrão, o histórico ligado e intervalo de 2 s, o custo medido foi de **≈ 0,4% de um
+  núcleo** no processo do GNOME Shell com o menu fechado, incluindo o redesenho da barra.
+- Com o menu aberto, os cartões recebem os valores novos aos poucos, alguns por quadro, para que a
+  atualização não trave a animação.

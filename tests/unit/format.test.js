@@ -66,3 +66,24 @@ describe('format', () => {
         expect(worstCaseText({kind: 'temperature', unit: '°C'}, {...P, decimals: 0})).toBe('100°C');
     });
 });
+
+describe('compact format (top bar)', () => {
+    const C = {...P, compact: true};
+    it('whole numbers for percentages and temperatures', () => {
+        expect(formatReading(r('%', 12.6), C)).toBe('13%');
+        expect(formatReading(r('°C', 43.4, {kind: 'temperature'}), C)).toBe('43°C');
+    });
+
+    it('rates have at most three digits', () => {
+        const rate = v => formatReading(r('B/s', v, {kind: 'rate'}), C);
+        expect(rate(11.6 * 1024)).toBe('12 KB/s');
+        expect(rate(1.44 * 1024 ** 2)).toBe('1.4 MB/s');
+        expect(rate(1010 * 1024)).toBe('1.0 MB/s');
+        expect(worstCaseText({kind: 'rate', unit: 'B/s'}, C)).toBe('999 MB/s');
+    });
+
+    it('ping in milliseconds', () => {
+        const ping = v => formatReading({kind: 'latency', unit: 'ms', value: v, available: true}, P);
+        expect([2.71, 9.97, 41.4, null].map(ping)).toEqual(['2.7 ms', '10 ms', '41 ms', '—']);
+    });
+});

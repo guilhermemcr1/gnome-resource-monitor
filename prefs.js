@@ -9,8 +9,12 @@ import {Registry} from './src/core/registry.js';
 import {createProviders} from './src/providers/index.js';
 import {buildPanelPage} from './src/prefs/panelPage.js';
 import {buildSensorsPage} from './src/prefs/sensorsPage.js';
+import {buildMenuPage} from './src/prefs/menuPage.js';
+import {buildColorsPage} from './src/prefs/colorsPage.js';
+import {buildPingPage} from './src/prefs/pingPage.js';
 import {buildGeneralPage} from './src/prefs/generalPage.js';
-import {buildAboutPage} from './src/prefs/aboutPage.js';
+import {tabsAtBottom} from './src/prefs/common.js';
+import {readPingConfig} from './src/core/pingConfig.js';
 import {setLanguage} from './src/core/i18n.js';
 
 export default class ResourceMonitorPreferences extends ExtensionPreferences {
@@ -19,6 +23,7 @@ export default class ResourceMonitorPreferences extends ExtensionPreferences {
         // Interface language (setting `language`) before anything is labelled.
         await setLanguage(settings.get_string('language'), this.path);
         const registry = new Registry({providers: createProviders(createIo({root: '/'}))});
+        registry.configurePing(readPingConfig(settings));
         await registry.discoverAll();
         registry.setAliases(settings.get_value('sensor-aliases').deepUnpack());
         const aliasId = settings.connect('changed::sensor-aliases',
@@ -29,12 +34,27 @@ export default class ResourceMonitorPreferences extends ExtensionPreferences {
         if (display)
             Gtk.IconTheme.get_for_display(display).add_search_path(`${this.path}/icons`);
 
-        const ctx = {settings, registry, window, metadata: this.metadata};
+        // Pages that list readings refresh when the sources change (an address to ping was edited).
+        const listeners = new Set();
+        const onSourcesChanged = (page, refresh) => {
+            listeners.add(refresh);
+            page.connect('destroy', () => listeners.delete(refresh));
+        };
+        const pingId = settings.connect('changed::ping-targets', () => {
+            registry.configurePing(readPingConfig(settings));
+            registry.discoverAll()
+                .then(() => listeners.forEach(refresh => refresh()))
+                .catch(e => logError(e, 'resource-monitor: ping change failed'));
+        });
+
+        const ctx = {settings, registry, window, metadata: this.metadata, onSourcesChanged};
         const builders = [
             ['panel', buildPanelPage],
+            ['menu', buildMenuPage],
+            ['colors', buildColorsPage],
+            ['ping', buildPingPage],
             ['sensors', buildSensorsPage],
             ['general', buildGeneralPage],
-            ['about', buildAboutPage],
         ];
         let pages = [];
         const addPages = () => {
@@ -45,9 +65,10 @@ export default class ResourceMonitorPreferences extends ExtensionPreferences {
                 return page;
             });
         };
-        window.set_default_size(640, 720);
+        window.set_default_size(700, 760);
         window.search_enabled = true;
         addPages();
+        tabsAtBottom(window);
         // GTK focuses the first field on open (the size spin row, with its text selected);
         // start with nothing focused so typing cannot change a value by accident.
         const mapId = window.connect('map', () => {
@@ -89,6 +110,7 @@ export default class ResourceMonitorPreferences extends ExtensionPreferences {
         window.connect('close-request', () => {
             settings.disconnect(aliasId);
             settings.disconnect(languageId);
+            settings.disconnect(pingId);
             registry.destroy(); // no helper process is ever started here, but be tidy
             return false;
         });

@@ -56,6 +56,17 @@ describe('registry', () => {
         expect([...r.demand()].sort()).toEqual(['cpu/core0/usage', 'cpu/total/usage']);
     });
 
+    it('background ids are collected with the menu closed, and collected() tells which', async () => {
+        const p = new FakeProvider('cpu', [{id: 'cpu', readings: [
+            {id: 'cpu/total/usage', kind: 'usage', unit: '%'}, {id: 'cpu/load/1', kind: 'load', unit: ''}]}]);
+        const r = new Registry({providers: [p]});
+        await r.discoverAll(now(0));
+        r.setBackground(['cpu/total/usage', 'not/there']);
+        await r.cycle(now(1));
+        expect(p.updates).toEqual([['cpu/total/usage']]);
+        expect([r.collected('cpu/total/usage'), r.collected('cpu/load/1')]).toEqual([true, false]);
+    });
+
     it('resolves cpu/cores/usage in numeric order', async () => {
         const readings = [10, 2, 1].map(n => ({id: `cpu/core${n}/usage`, kind: 'usage', unit: '%'}));
         const r = new Registry({providers: [new FakeProvider('cpu', [{id: 'cpu', readings}])]});
@@ -148,6 +159,23 @@ describe('scheduler', () => {
         expect(s.tick()).not.toBeNull();
     });
 
+    it('tells the cycles of the timer from the extra ones, which the graphs leave out', async () => {
+        let release = () => {};
+        const timer = fakeTimer();
+        const s = new Scheduler({interval: 2, timer, onTick: () => new Promise(res => (release = res))});
+        const first = s.start();
+        expect(s.scheduledCycle).toBe(true);
+        release();
+        await first;
+        const extra = s.tick(); // the menu was opened
+        expect(s.scheduledCycle).toBe(false);
+        timer.added[0].fn(); // the timer beats while the extra cycle runs: that cycle takes the beat
+        expect(s.scheduledCycle).toBe(true);
+        release();
+        await extra;
+        s.destroy();
+    });
+
     it('detects resume from suspend via clock drift', async () => {
         let mono = 0, real = 0, resumed = 0;
         const s = new Scheduler({interval: 2, timer: fakeTimer(), onTick: async () => {}, onResume: () => resumed++,
@@ -227,5 +255,14 @@ describe('compact network pair', () => {
         expect(reg.getDisplayName('net/total/rxtx')).toBe('All interfaces');
         expect(reg.resolve('net/gone0/rxtx').map(id => reg.getReading(id))).toEqual([null, null]);
         reg.destroy();
+    });
+
+    it('tells when a helper process gives its first value', () => {
+        const provider = {};
+        const registry = new Registry({providers: [provider]});
+        let calls = 0;
+        registry.connect('first-reading', () => calls++);
+        provider.onFirstReading();
+        expect(calls).toBe(1);
     });
 });

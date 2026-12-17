@@ -14,6 +14,7 @@ import {GraphItem} from './panel/graphItem.js';
 import {CoresItem} from './panel/coresItem.js';
 import {StackItem} from './panel/stackItem.js';
 import {DetailsMenu} from './menu/detailsMenu.js';
+import {openSystemMonitor} from './systemMonitor.js';
 import {categoryIcon} from './icons.js';
 
 const WIDTH_CAP = 0.4;
@@ -25,6 +26,7 @@ class RmIndicator extends PanelMenu.Button {
         super._init(0.5, 'Resource Monitor', false);
         this._ctx = ctx;
         this._items = [];
+        this._fitKey = null;
 
         this._box = new St.BoxLayout({style_class: 'rm-panel-box', y_align: Clutter.ActorAlign.CENTER});
         this._overflow = new St.Label({text: '…', style_class: 'rm-overflow', visible: false,
@@ -34,33 +36,80 @@ class RmIndicator extends PanelMenu.Button {
         this._box.add_child(this._placeholder);
         this._box.add_child(this._overflow);
         this.add_child(this._box);
+        // a different font or theme changes every width
+        this._box.connect('style-changed', () => {
+            this._fitKey = null;
+        });
+        this._addClickActions();
 
-        // Fixed width: opening a category must not resize the whole menu (long names ellipsize).
-        this.menu.box.add_style_class_name('rm-menu');
         this._details = new DetailsMenu({
             menu: this.menu,
             registry: ctx.registry,
+            history: ctx.history,
             getPrefs: ctx.getPrefs,
             extensionPath: ctx.extensionPath,
             openPreferences: ctx.openPreferences,
         });
-        // Built up front: an empty PopupMenu refuses to open, so building it lazily on
-        // open-state-changed would never happen. Sources rarely change (sourcesChanged()).
-        this._details.rebuild();
         this._openId = this.menu.connect('open-state-changed', (_m, open) => {
-            if (open)
-                this._details.refresh();
             ctx.onMenuOpen(open);
+            if (open)
+                this._details.opened();
+        });
+
+        this.connect('notify::hover', () => {
+            if (this.hover && !this.menu.isOpen)
+                this._details.prepare();
         });
 
         Main.panel.addToStatusArea(ctx.uuid, this, Math.max(0, ctx.index), ctx.position);
+    }
+
+    /** Left button: menu (PanelMenu.Button). Middle: system monitor. Right: preferences. */
+    _addClickActions() {
+        const actions = new Map([
+            [Clutter.BUTTON_MIDDLE, () => openSystemMonitor()],
+            [Clutter.BUTTON_SECONDARY, () => this._ctx.openPreferences()],
+        ]);
+        const run = button => {
+            this.menu.close();
+            actions.get(button)();
+        };
+        // GNOME 48 and 49: PanelMenu.Button opens the menu from its event handler, for any
+        // button. Stopping the event here, before that handler, keeps the menu closed.
+        if (!this._clickGesture) {
+            this.connect('event', (_actor, event) => {
+                if (event.type() !== Clutter.EventType.BUTTON_PRESS || !actions.has(event.get_button()))
+                    return Clutter.EVENT_PROPAGATE;
+                run(event.get_button());
+                return Clutter.EVENT_STOP;
+            });
+            return;
+        }
+        // GNOME 50 and later: click gestures.
+        this._clickGesture.set_required_button(Clutter.BUTTON_PRIMARY);
+        for (const button of actions.keys()) {
+            const gesture = new Clutter.ClickGesture();
+            gesture.set_required_button(button);
+            gesture.connect('recognize', () => run(button));
+            this.add_action(gesture);
+        }
+    }
+
+    _panelPrefs() {
+        const prefs = this._ctx.getPrefs();
+        return {...prefs, compact: prefs.compactPanel};
     }
 
     rebuild() {
         for (const it of this._items)
             it.destroy();
         this._items = [];
-        const {registry, extensionPath} = this._ctx;
+        this._fitKey = null;
+        const {registry, history, extensionPath} = this._ctx;
+        if (this._ctx.getPrefs().compactPanel)
+            this._box.add_style_class_name('rm-compact');
+        else
+            this._box.remove_style_class_name('rm-compact');
         // Text scales through the box font size (items use em), icons explicitly.
         const scale = this._ctx.getPrefs().scale ?? 1;
         this._box.set_style(scale === 1 ? null : `font-size: ${scale.toFixed(2)}em;`);
@@ -75,7 +124,7 @@ class RmIndicator extends PanelMenu.Button {
                 Cls = TextItem; // e.g. bar without a scale: degrade to text
             else
                 Cls = ITEM_CLASSES[item.format] ?? TextItem;
-            const panelItem = new Cls({item, registry, extensionPath, scale});
+            const panelItem = new Cls({item, registry, history, extensionPath, scale});
             this._items.push(panelItem);
             this._box.insert_child_below(panelItem.actor, this._overflow);
         }
@@ -84,11 +133,11 @@ class RmIndicator extends PanelMenu.Button {
 
     sourcesChanged() {
         this.rebuild();
-        this._details.rebuild();
+        this._details.invalidate();
     }
 
     refresh() {
-        const prefs = this._ctx.getPrefs();
+        const prefs = this._panelPrefs();
         for (const it of this._items)
             it.update(prefs);
         this._fit();
@@ -100,6 +149,11 @@ class RmIndicator extends PanelMenu.Button {
     _fit() {
         const monitor = Main.layoutManager.primaryMonitor;
         const cap = monitor ? monitor.width * WIDTH_CAP : Infinity;
+        // Measuring is the expensive part of a cycle: skip it while no item changed size.
+        const key = `${cap}|${this._items.map(it => `${it.wantsVisible}:${it.layoutVersion}`).join()}`;
+        if (key === this._fitKey)
+            return;
+        this._fitKey = key;
         let used = 0, overflow = false, anyVisible = false;
         for (const it of this._items) {
             if (!it.wantsVisible || overflow) {
